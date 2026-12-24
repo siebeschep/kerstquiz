@@ -1,21 +1,20 @@
 <!doctype html><html lang="nl-BE"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Kerstquiz 2026</title>
-<meta name="robots" content="noindex"><meta name="theme-color" content="#101D40"><link rel="icon" href="img/icoon.png"><link rel="apple-touch-icon" href="img/icoon.png"><link rel="preload" href="img/letter.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="stijl.css?v=15">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#101D40"><link rel="icon" href="img/icoon.png"><link rel="apple-touch-icon" href="img/icoon.png"><link rel="preload" href="img/letter.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="stijl.css?v=16">
 <style>
 #app{position:relative;z-index:1;min-height:100dvh;max-width:36rem;margin:auto;display:flex;flex-direction:column;padding:max(.6rem,env(safe-area-inset-top)) 1rem max(1rem,env(safe-area-inset-bottom))}
 .kop{display:flex;align-items:center;gap:.6rem;min-height:3rem;font-size:.95rem}
 .kop img{width:2.7rem;height:2.7rem}.kop b{font-weight:400;flex:1;min-width:0;line-height:1.15}
 .lampjes{display:flex;justify-content:space-between;padding:0 .4rem;margin:.1rem 0 .3rem;position:relative}
 .lampjes::before{content:"";position:absolute;left:-1rem;right:-1rem;top:.35rem;border-top:3px solid var(--snoer,#2B4A36);border-radius:50%}
-.lampjes span{position:relative;width:2.1rem;height:2.95rem;display:grid;place-items:center;background:center/contain no-repeat;font-size:.85rem;padding-top:.35rem}
-.lampjes.gster span,.lampjes.bol span{padding-top:.75rem}.lampjes.lantaarn span{padding-top:.65rem}
+.lampjes span{position:relative;width:2.1rem;height:2.95rem;display:grid;place-items:center;background:center/contain no-repeat;font-size:.85rem;padding-top:var(--zak,.35rem)}
 .lampjes .nu{transform:scale(1.25);transform-origin:top}.lampjes .geel{color:var(--inkt)}
 main{flex:1;display:flex;flex-direction:column;gap:1rem;padding-top:.6rem}
 main.midden{justify-content:center;text-align:center;align-items:center}
-h1{font-weight:400;font-size:1.6rem;line-height:1.22;text-wrap:balance;text-shadow:0 2px 10px #0009}
+h1{font-weight:400;font-size:min(1.6rem,7.3vw);hyphens:auto;line-height:1.22;text-wrap:balance;text-shadow:0 2px 10px #0009}
 main.midden h1{font-size:2.1rem}
 p{font-size:1.15rem;text-wrap:pretty;text-shadow:0 2px 8px #000a}
 .groep{display:grid;gap:.75rem}
-.optie{position:relative;display:flex;align-items:center;gap:.8rem;min-height:4.4rem;width:100%;padding:.4rem 3rem .4rem .7rem;text-align:left;color:var(--inkt);font-size:1.35rem;background:url(img/strook.webp) center/100% 100% no-repeat;filter:drop-shadow(0 3px 5px #0006);transition:transform .15s}
+.optie{position:relative;display:flex;align-items:center;gap:.8rem;min-height:4.4rem;width:100%;padding:.4rem 3rem .4rem .7rem;text-align:left;color:var(--inkt);font-size:1.35rem;background:var(--strook,url(img/strook.webp)) center/100% 100% no-repeat;filter:drop-shadow(0 3px 5px #0006);transition:transform .15s}
 .optie i{flex:none;font-style:normal;width:3.1rem;height:3.1rem;display:grid;place-items:center;padding-top:.5rem;background:center/contain no-repeat;color:#fff;font-size:1.05rem}
 .optie .donker{color:var(--inkt)}
 .optie[aria-pressed=true]{transform:scale(1.02);filter:drop-shadow(0 0 0 var(--goud)) drop-shadow(0 0 9px var(--goud))}
@@ -25,10 +24,25 @@ p{font-size:1.15rem;text-wrap:pretty;text-shadow:0 2px 8px #000a}
 .grotebal{aspect-ratio:1;display:grid;place-items:center;padding-top:20%;background:center/contain no-repeat;font-size:1.65rem;color:#fff;transition:transform .2s;filter:drop-shadow(0 5px 8px #0007);text-shadow:0 2px 6px #0008}
 .grotebal[aria-pressed=true]{transform:scale(1.05);filter:drop-shadow(0 0 12px var(--goud))}
 .andere .grotebal[aria-pressed=false]{opacity:.45;transform:scale(.88)}
+.ballen.vklok .grotebal,.ballen.vpakje .grotebal{padding-top:0;font-size:1.4rem;aspect-ratio:.95}.ballen.vpakje .grotebal{padding-top:32%;font-size:1.08rem}
+.platen{display:grid;grid-template-columns:1fr 1fr;gap:.8rem .7rem}
+.plaat{position:relative;aspect-ratio:1/1.09;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:.5rem;color:var(--inkt);font-size:1.15rem;line-height:1.1;background:url(img/vierkant.webp) center/100% 100% no-repeat;filter:drop-shadow(0 3px 5px #0006);transition:transform .15s}
+.plaat img{height:68%;max-width:84%;object-fit:contain}
+.plaat i{position:absolute;left:-.3rem;top:-.5rem;font-style:normal;width:2.7rem;height:2.7rem;display:grid;place-items:center;padding-top:.45rem;background:center/contain no-repeat;color:#fff;font-size:.95rem}.plaat .donker{color:var(--inkt)}
+.plaat[aria-pressed=true]{transform:scale(1.03);filter:drop-shadow(0 0 10px var(--goud))}
+.plaat[aria-pressed=true]::after{content:"✓";position:absolute;right:.2rem;top:-.2rem;width:2.2rem;height:2.2rem;border-radius:50%;background:var(--groen);color:#fff;display:grid;place-items:center;font:700 1.3rem system-ui}
+.platen.andere .plaat[aria-pressed=false]{opacity:.6}
+.zes{gap:.45rem}.zes .optie{min-height:3.7rem;font-size:1.25rem}.zes .optie i{width:2.8rem;height:2.8rem}
+.optie .leeg{border:3px dashed #a99a72;border-radius:50%;width:2.5rem;height:2.5rem;margin:.3rem;padding:0}
+.vlg[aria-pressed=true]::after{display:none!important}.vlg i{font-size:1.25rem}.optie.vlg{padding-right:.9rem;font-size:1.25rem;line-height:1.15}
+.hulp{color:var(--goud)}
+.rijtje{display:inline-grid;text-align:left;font-size:1.3rem}
+.samen{display:flex;align-items:flex-end;justify-content:center;gap:.4rem}.samen img{width:8rem;height:auto}.samen .ster{width:6.5rem;align-self:center}
+.voet{display:grid;gap:.7rem;padding-top:1rem}
 .status{display:flex;align-items:center;gap:.7rem;min-height:3.2rem;padding:.6rem 1rem;border-radius:1rem;background:#0c1838d9;font-size:1.05rem}
 .status.ok{background:var(--groen)}.status.let{background:#7a4a00}
 .status[hidden]{display:none}
-.briefje{background:url(img/kaart.webp) center/100% 100% no-repeat;color:var(--inkt);padding:1.3rem 1.6rem;font-size:1.6rem;line-height:1.2;text-align:center;filter:drop-shadow(0 4px 8px #0006);width:100%}
+.briefje{background:var(--kaart,url(img/kaart.webp)) center/100% 100% no-repeat;color:var(--inkt);padding:1.55rem 1.8rem 1.65rem;font-size:1.6rem;line-height:1.2;text-align:center;filter:drop-shadow(0 4px 8px #0006);width:100%}
 .briefje small{display:block;font-size:.95rem;margin-bottom:.2rem}
 .klok{display:flex;align-items:center;gap:.8rem;font-size:1.3rem;font-variant-numeric:tabular-nums}
 .klok div{flex:1;height:.8rem;border-radius:1rem;background:#ffffff33;overflow:hidden}.klok div i{display:block;height:100%;background:var(--goud);border-radius:1rem;transition:width 1s linear}
@@ -40,7 +54,7 @@ p{font-size:1.15rem;text-wrap:pretty;text-shadow:0 2px 8px #000a}
 #net{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#7a4a00;padding:.8rem 1rem calc(.8rem + env(safe-area-inset-bottom));text-align:center;font-size:1.05rem}#net[hidden]{display:none}
 form{display:grid;gap:1rem;width:100%}label{font-size:1.25rem}
 .fout{background:#7d1c1f;padding:.7rem 1rem;border-radius:.8rem;font-size:1.05rem}
-@media(min-width:760px){.groep.vier{grid-template-columns:1fr 1fr}#app{max-width:46rem}h1{font-size:1.9rem}.ballen{max-width:30rem}}
+@media(min-width:760px){.platen{grid-template-columns:repeat(4,1fr)}.groep.vier,.groep.zes{grid-template-columns:1fr 1fr}#app{max-width:46rem}h1{font-size:1.9rem}.ballen{max-width:30rem}}
 @media(max-height:620px) and (min-width:600px){.ballen{max-width:22rem}.lampjes{display:none}}
 </style></head><body><div class="achter" id="achter"></div><div id="app"></div><div id="net" role="status" hidden>Even geen internet. We proberen het vanzelf opnieuw.</div>
-<noscript>Zet JavaScript aan om mee te spelen.</noscript><script src="config.js?v=15"></script><script src="gedeeld.js?v=15"></script><script src="speler.js?v=15"></script></body></html>
+<noscript>Zet JavaScript aan om mee te spelen.</noscript><script src="config.js?v=16"></script><script src="gedeeld.js?v=16"></script><script src="speler.js?v=16"></script></body></html>
