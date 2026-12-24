@@ -82,7 +82,7 @@ const op=(t,src,kl,alt)=>{const[x,y]=t.split(',').map(Number);return h('img',{cl
 function plaat(...k){return h('div',{class:'kaartje',style:`aspect-ratio:1000/${st.extra.hoog};--r:${(1000/st.extra.hoog).toFixed(3)}`},h('img',{class:'grond',src:`img/${st.extra.plaat}.webp`,alt:'',draggable:'false'}),...k)}
 function vraagPlaats(){const d=plaat();const teken=()=>{d.querySelector('.speld')?.remove();if(concept)d.append(op(concept,'img/speld.webp','speld','Jouw speld'))};
  d.addEventListener('click',e=>{const b=d.getBoundingClientRect();concept=`${Math.max(0,Math.min(1000,Math.round((e.clientX-b.left)/b.width*1000)))},${Math.max(0,Math.min(st.extra.hoog,Math.round((e.clientY-b.top)/b.height*st.extra.hoog)))}`;navigator.vibrate?.(30);teken();bewaar(concept,true);status()});
- teken();return h('div',{class:'groep'},h('p',{class:'hulp'},'Tik op de juiste plaats.'),d)}
+ teken();return h('div',{class:'groep'},h('p',{class:'hulp'},st.extra?.land?'Tik op het juiste land.':'Tik op de juiste plaats.'),d)}
 // ---- getal kiezen met een schuiver
 function vraagSchuif(){const{van,tot}=st.extra,uit=h('div',{class:'groep'});
  const maak=()=>{if(!bewerk){uit.replaceChildren(h('div',{class:'briefje'},h('small',{},'Jouw antwoord'),concept),h('button',{class:'knop stil',type:'button',onclick:()=>{bewerk=true;maak();status()}},'Antwoord veranderen'));return}
