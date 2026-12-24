@@ -1,4 +1,4 @@
-const app=$('#app'),dlg=$('#dlg'); let code=bewaard.lees('kq_code'),V=null,st=null,kijk=null,tab='nu',lus=null,fouten=0,vorig={},open=null,rem=false;
+const app=$('#app'),dlg=$('#dlg'); let code=codeUitLink(),V=null,st=null,kijk=null,tab='nu',lus=null,fouten=0,vorig={},open=null,rem=false;
 const START=[31,38,45,52,59,66,76,83,90,97,104,111], D={tussen:72,einde:117,schift:118,prijs:121,uitslag:122}, dia=q=>q.extra?.schift?D.schift:START[q.ronde-1]+q.k-1;
 // de schiftingsvraag is enkel nodig als er op de eerste plaats evenveel punten zijn
 const kop_=()=>{const m=Math.max(...st.spelers.map(s=>s.punten));return st.spelers.filter(s=>s.punten===m)},gelijk=()=>st.spelers.length>1&&kop_().length>1;

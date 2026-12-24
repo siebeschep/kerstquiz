@@ -1,7 +1,7 @@
 // uitslag op het grote scherm. ?deel=1: enkel namen (dia 95), ?deel=2: namen en punten (dia 98)
 // ?deel=pauze: tussenstand zonder namen, ?deel=prijzen: de drie prijsjes
 const deel=new URLSearchParams(location.search).get('deel'),punten=deel==='2',TITEL={pauze:'Tussenstand',prijzen:'Prijsjes'}[deel]||'Uitslag';
-let code=bewaard.lees('kq_code'),L=null,stap=-1,rij=[],bezig=false,snel=false,wek=null;
+let code=codeUitLink(),L=null,stap=-1,rij=[],bezig=false,snel=false,wek=null;
 const dia=$('#dia'),S=$('#start'),i=n=>`calc(var(--i)*${n.toFixed(3)})`;
 function kaart(titel,tekst,...k){S.replaceChildren(h('div',{},h('b',{},titel),tekst?h('span',{},tekst):null,...k))}
 function login(m){L=null;const inp=h('input',{class:'veld',id:'code',autocomplete:'off',autocapitalize:'none',spellcheck:'false'});
