@@ -1,5 +1,5 @@
 <!doctype html><html lang="nl-BE"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Kerstquiz 2026</title>
-<meta name="robots" content="noindex"><meta name="theme-color" content="#101D40"><link rel="icon" href="img/icoon.png"><link rel="apple-touch-icon" href="img/icoon.png"><link rel="preload" href="img/letter.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="stijl.css?v=16">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#101D40"><link rel="icon" href="img/icoon.png"><link rel="apple-touch-icon" href="img/icoon.png"><link rel="preload" href="img/letter.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="stijl.css?v=17">
 <style>
 #app{position:relative;z-index:1;min-height:100dvh;max-width:36rem;margin:auto;display:flex;flex-direction:column;padding:max(.6rem,env(safe-area-inset-top)) 1rem max(1rem,env(safe-area-inset-bottom))}
 .kop{display:flex;align-items:center;gap:.6rem;min-height:3rem;font-size:.95rem}
@@ -38,6 +38,15 @@ p{font-size:1.15rem;text-wrap:pretty;text-shadow:0 2px 8px #000a}
 .hulp{color:var(--goud)}
 .rijtje{display:inline-grid;text-align:left;font-size:1.3rem}
 .samen{display:flex;align-items:flex-end;justify-content:center;gap:.4rem}.samen img{width:8rem;height:auto}.samen .ster{width:6.5rem;align-self:center}
+.kaartje{position:relative;width:100%;border:5px solid #FBF3E1;border-radius:.8rem;box-shadow:0 5px 14px #0008;cursor:crosshair;touch-action:manipulation;user-select:none;max-width:min(100%,60vh);margin:0 auto}
+.kaartje .grond{display:block;width:100%;height:100%;border-radius:.5rem}.kaartje .speld,.kaartje .goed{position:absolute;pointer-events:none;filter:drop-shadow(0 3px 4px #0008)}.kaartje .speld{width:2rem;translate:-50% -95%}.kaartje .goed{width:2.6rem;translate:-50% -50%}
+.koppels{display:grid;gap:.45rem}.koppel{display:grid;grid-template-columns:42% 1fr;gap:.6rem;align-items:center;text-align:left;min-height:3.1rem;padding:.35rem .8rem;border-radius:.8rem;background:#14234fd9;box-shadow:inset 0 0 0 2px #ffffff55;font-size:1.08rem;line-height:1.15}.koppel b{font-weight:400}.koppel span{color:#CBD6F2}.koppel.nu{box-shadow:inset 0 0 0 3px var(--goud)}.koppel.nu span{color:var(--goud)}.koppel.klaar{background:var(--groen)}.koppel.klaar span{color:#fff}
+.rijtje.klein{font-size:1.05rem;gap:.35rem}.plus{font-size:1.5rem;color:var(--goud)}
+.waarde{text-align:center;font-size:3rem;line-height:1.1;color:var(--goud);font-variant-numeric:tabular-nums}.schuifrij{display:flex;align-items:center;gap:.6rem}.stap{flex:none;width:3.2rem;height:3.2rem;border-radius:50%;background:var(--papier);color:var(--inkt);font:700 1.8rem system-ui}
+.schuif{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:3.4rem;background:none}.schuif::-webkit-slider-runnable-track{height:1.1rem;border-radius:1rem;background:repeating-linear-gradient(120deg,#C2282C 0 14px,#FBF6EE 14px 28px);box-shadow:0 2px 6px #0007}.schuif::-moz-range-track{height:1.1rem;border-radius:1rem;background:repeating-linear-gradient(120deg,#C2282C 0 14px,#FBF6EE 14px 28px)}.schuif::-webkit-slider-thumb{-webkit-appearance:none;width:3.4rem;height:3.4rem;margin-top:-1.15rem;background:url(img/ster.webp) center/contain no-repeat;border:0}.schuif::-moz-range-thumb{width:3.4rem;height:3.4rem;background:url(img/ster.webp) center/contain no-repeat;border:0}.grenzen{display:flex;justify-content:space-between;padding:0 4rem;margin-top:-.6rem}
+.smelt{display:grid;gap:.35rem}.smelt .punten{font-size:1.15rem}.smelt b{font-weight:400;font-size:2.4rem;color:var(--goud);font-variant-numeric:tabular-nums}.smelt .baan{height:1rem;border-radius:1rem;background:#ffffff2e;overflow:hidden}.smelt .baan i{display:block;height:100%;border-radius:1rem;background:linear-gradient(90deg,#F0563C,var(--goud))}.smelt p{color:var(--goud)}
+.optie:disabled,.plaat:disabled,.grotebal:disabled{cursor:default}
+.tel{font-size:5rem;color:var(--goud);font-variant-numeric:tabular-nums}
 .voet{display:grid;gap:.7rem;padding-top:1rem}
 .status{display:flex;align-items:center;gap:.7rem;min-height:3.2rem;padding:.6rem 1rem;border-radius:1rem;background:#0c1838d9;font-size:1.05rem}
 .status.ok{background:var(--groen)}.status.let{background:#7a4a00}
@@ -57,4 +66,4 @@ form{display:grid;gap:1rem;width:100%}label{font-size:1.25rem}
 @media(min-width:760px){.platen{grid-template-columns:repeat(4,1fr)}.groep.vier,.groep.zes{grid-template-columns:1fr 1fr}#app{max-width:46rem}h1{font-size:1.9rem}.ballen{max-width:30rem}}
 @media(max-height:620px) and (min-width:600px){.ballen{max-width:22rem}.lampjes{display:none}}
 </style></head><body><div class="achter" id="achter"></div><div id="app"></div><div id="net" role="status" hidden>Even geen internet. We proberen het vanzelf opnieuw.</div>
-<noscript>Zet JavaScript aan om mee te spelen.</noscript><script src="config.js?v=16"></script><script src="gedeeld.js?v=16"></script><script src="speler.js?v=16"></script></body></html>
+<noscript>Zet JavaScript aan om mee te spelen.</noscript><script src="config.js?v=17"></script><script src="gedeeld.js?v=17"></script><script src="speler.js?v=17"></script></body></html>
