@@ -6,10 +6,10 @@ sneeuw(16);
 function achter(n){const u=`url(img/${n?'bg'+n:'dorp'}.webp?v=4)`;const a=$('#achter');if(a.dataset.u!==u){a.dataset.u=u;a.style.backgroundImage=u;a.style.backgroundPositionX=n?'36%':'6%'}}
 function kop(){const r=st&&st.ronde;return h('header',{class:'kop'},r?h('img',{src:`img/ronde${r}.webp`,alt:''}):null,h('b',{},oefen!=null?`Oefening ${oefen+1} van ${OEF.length}`:r?`Ronde ${r}: ${st.thema}`:(st?st.naam:'')))}
 // zelfde slinger als in de PowerPoint: vorm, kleuren en snoer wisselen per ronde
-const VORM=['lamp','lantaarn','gster','koek','klok','vlok','bol','pakje','want','boompje','sok','muts'],HOOG={muts:.57,lamp:.55,lantaarn:.61,koek:.575,klok:.57,vlok:.606,pakje:.635,want:.65,boompje:.67,sok:.55};
+const VORM=['lamp','lantaarn','gster','koek','klok','vlok','bol','pakje','want','boompje','sok','muts'],HOOG={muts:.57,lamp:.55,lantaarn:.61,koek:.575,klok:.57,vlok:.606,pakje:.635,want:.63,boompje:.62,sok:.55};
 const FIG=['rendier','pinguin','elf','uil','koekman','vos','ijsbeer','kat','notenkraker','konijn','roodborst','eekhoorn'],fig=(n,k)=>`img/fig_${FIG[(n*5+(k-1)*7)%12]}.webp`;
 function lampjes(){const K=['geel','rood','groen','blauw','rood'],n=st.ronde-1,vorm=VORM[n%12],snoer=['#2B4A36','#3A2A24','#C9A24B','#8E2226'][n%4];
- return h('div',{class:'lampjes '+vorm,style:`--snoer:${snoer};--zak:${(((HOOG[vorm]||.625)-.5)*5.9).toFixed(2)}rem`,role:'img','aria-label':`Vraag ${st.k} van 5`},[1,2,3,4,5].map(i=>{const k=i<=st.k?K[(i-1+n)%5]:'uit';return h('span',{class:(i===st.k?'nu ':'')+k,style:`background-image:url(img/${vorm}_${k}.webp?v=2)`},i)}))}
+ return h('div',{class:'lampjes '+vorm,style:`--snoer:${snoer};--zak:${(HOOG[vorm]||.625)*100}%`,role:'img','aria-label':`Vraag ${st.k} van 5`},[1,2,3,4,5].map(i=>{const k=i<=st.k?K[(i-1+n)%5]:'uit';return h('span',{class:(i===st.k?'nu ':'')+k,style:`background-image:url(img/${vorm}_${k}.webp?v=2)`},h('b',{},i))}))}
 function toon(midden,...k){if(st&&st.ronde){const z=i=>i?i:'';app.style.setProperty('--strook',`url(img/strook${z((st.ronde+st.k)%4)}.webp)`);app.style.setProperty('--kaart',`url(img/kaart${z((st.ronde*2+st.k)%4)}.webp)`)}
  app.replaceChildren(st?kop():h('header',{class:'kop'}),...(st&&['open','dicht','antwoord'].includes(st.fase)?[lampjes()]:[]),h('main',{class:'binnen'+(midden?' midden':'')},...k),oefen!=null?oefenVoet():'');scrollTo(0,0);pas(true)}
 // past een antwoord net niet op één regel, dan iets kleinere letters; anders twee nette regels binnen het vak

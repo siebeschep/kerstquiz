@@ -27,7 +27,7 @@ function regen(){let R=$('#regen');if(!R){R=h('div',{id:'regen','aria-hidden':'t
  for(let k=0;k<46;k++){const e=h('img',{class:'ster',src:'img/ster.webp',alt:''});e.style.cssText=`position:absolute;left:${Math.random()*97}vw;top:-14vh;visibility:hidden`;R.append(e);
   e.animate([{transform:'none',visibility:'visible'},{transform:`translate(${Math.random()*10-5}vw,130vh) rotate(${500*Math.random()-250}deg)`,visibility:'visible'}],{duration:2600+Math.random()*2200,delay:Math.random()*2600,easing:'ease-in'}).onfinish=()=>e.remove()}}
 async function tel(e){e.classList.remove('dicht');beweeg(e,[{transform:'scale(.4)',opacity:0},{transform:'scale(1.12)',opacity:1,offset:.6},{transform:'none',opacity:1}],{duration:380});
- const t0=performance.now(),d=850;while(!snel){const p=Math.min(1,(performance.now()-t0)/d);e.textContent=Math.round(e.getal*(1-(1-p)**3)/10)*10;if(p===1)break;await new Promise(requestAnimationFrame)}e.textContent=e.getal}
+ const t0=performance.now(),d=850;while(!snel){const p=Math.min(1,(performance.now()-t0)/d);e.textContent=Math.floor(e.getal*(1-(1-p)**3));if(p===1)break;await new Promise(requestAnimationFrame)}e.textContent=e.getal}
 async function onthul(r){bezig=true;snel=false;const [a,b]=r.pak.querySelectorAll('i'),strik=r.pak.querySelector('img'),S=r.een,T=S?2600:800;
  if(S){[r.pak,r.naam,r.bal,...r.vakjes].forEach(e=>e.classList.add('licht'));dia.style.zIndex=2;beweeg($('#donker'),[{opacity:0},{opacity:1}],{duration:700});
   const g=$('#gloed');Object.assign(g.style,{left:i(r.x-1.2),width:i(r.w+2.4),top:i(r.y+r.f/2-1.5),height:i(3)});beweeg(g,[{opacity:0},{opacity:.9}],{duration:T})}
