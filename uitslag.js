@@ -11,7 +11,7 @@ async function laad(vanLogin){if(!code){login();return false}
  catch{L=null;kaart('Geen verbinding','Kijk na of je internet hebt en klik om opnieuw te proberen.');return false}}
 function bouw(){const n=L.length,ry=Math.min(.7,4.2/n),f=ry*.8,top=1.68;dia.style.setProperty('--f',i(f));dia.replaceChildren(h('h1',{},'Uitslag'));rij=[];for(let k=1;k<=6;k++){new Image().src=`img/pak${k}.webp`}
  const zet=(e,x,y,w)=>{e.style.left=i(x);e.style.top=i(y);e.style.width=i(w);dia.append(e);return e};
- const kop=punten?[['Deel 1',7,1.55,''],['Deel 2',8.75,1.55,''],['Totaal',10.5,2,' goud']].map(([t,x,w,c])=>{const e=zet(h('div',{class:'v kop'+c},t),x,1,w);e.style.height=i(.56);return e}):[];
+ const kop=punten?[['Deel 1',7,1.55,'',700],['Deel 2',8.75,1.55,'',800],['Totaal',10.5,2,' goud',1500]].map(([t,x,w,c,m])=>{const e=zet(h('div',{class:'v kop'+c},h('span',{},t),h('small',{},`op ${m}`)),x,.78,w);e.style.height=i(.8);return e}):[];
  [...L].reverse().forEach((s,j)=>{const y=top+j*ry,b=f*1.43,een=s.plaats===1;
   const kleur=een?'goud':j%2?'blauw':'rood',bal=zet(h('div',{class:'bal'+(een?' een':''),style:`background-image:url(img/nr_${kleur}.webp);height:${i(b)}`},s.plaats),1.24-b/2,y-f*.36,b),w=punten?4.6:6.5,k=j%6+1;
   const naam=zet(h('div',{class:'v plank dicht'+(een?' winnaar':'')},s.naam),1.75,y,w),pak=zet(h('div',{class:'pak'},h('i',{class:'a',style:`background-image:url(img/pak${k}.webp)`}),h('i',{class:'b',style:`background-image:url(img/pak${k}.webp)`}),h('img',{src:`img/strik${k}.webp`,alt:''})),1.75,y,w);
