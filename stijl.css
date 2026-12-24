@@ -1,7 +1,6 @@
 @font-face{font-family:Kerst;src:url(img/letter.woff2) format('woff2');font-display:swap}
 @font-face{font-family:Kerst;src:url(img/letter-ext.woff2) format('woff2');font-display:swap;unicode-range:U+100-2BA,U+1E00-1E9F,U+20A0-20C0}
 :root{--nacht:#101D40;--goud:#FFD65A;--papier:#FBF3E1;--inkt:#1B2A4E;--groen:#1F7A3D;--rood:#B8262B;font-size:20px}
-:root.groot{font-size:25px}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
 body{font-family:Kerst,'Trebuchet MS',system-ui,sans-serif;color:#fff;background:var(--nacht) center bottom/cover no-repeat fixed;line-height:1.3;-webkit-text-size-adjust:100%;overflow-wrap:break-word}

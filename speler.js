@@ -1,13 +1,12 @@
 const app=$('#app'); const koek=()=>(document.cookie.match(/(?:^|; )kq_token=([0-9a-f-]{36})/)||[])[1]||null, onthou=t=>{bewaard.zet('kq_token',t);document.cookie=`kq_token=${t||''};path=/kerstquiz;max-age=${t?604800:0};SameSite=Lax`};
 let token=bewaard.lees('kq_token')||koek(), st=null, sleutel='', fouten=0, lus=null, rest=null, restOp=0;
 let anders=0, concept='', bewerk=true, wacht=null, bezig=false, gelukt=null, tik=null;
-if(bewaard.lees('kq_groot'))document.documentElement.classList.add('groot');
+bewaard.zet('kq_groot',null);
 sneeuw(16);
 function achter(n){const u=`url(img/${n?'bg'+n:'dorp'}.webp?v=3)`;const a=$('#achter');if(a.dataset.u!==u){a.dataset.u=u;a.style.backgroundImage=u;a.style.backgroundPositionX=n?'36%':'6%'}}
-const knopAa=()=>h('button',{class:'aa',type:'button','aria-label':'Letters groter of kleiner',onclick:()=>{const g=document.documentElement.classList.toggle('groot');bewaard.zet('kq_groot',g?'1':null)}},'Aa');
-function kop(){const r=st&&st.ronde;return h('header',{class:'kop'},r?h('img',{src:`img/ronde${r}.webp`,alt:''}):null,h('b',{},r?`Ronde ${r}: ${st.thema}`:(st?st.naam:'')),knopAa())}
+function kop(){const r=st&&st.ronde;return h('header',{class:'kop'},r?h('img',{src:`img/ronde${r}.webp`,alt:''}):null,h('b',{},r?`Ronde ${r}: ${st.thema}`:(st?st.naam:'')))}
 function lampjes(){const K=['geel','rood','groen','blauw','rood'];return h('div',{class:'lampjes','aria-label':`Vraag ${st.k} van 5`},[1,2,3,4,5].map(i=>{const k=i<=st.k?K[i-1]:'uit';return h('span',{class:(i===st.k?'nu ':'')+k,style:`background-image:url(img/lamp_${k}.webp)`},i)}))}
-function toon(midden,...k){app.replaceChildren(st?kop():h('header',{class:'kop'},h('b'),knopAa()),...(st&&['open','dicht','antwoord'].includes(st.fase)?[lampjes()]:[]),h('main',{class:'binnen'+(midden?' midden':'')},...k));scrollTo(0,0)}
+function toon(midden,...k){app.replaceChildren(st?kop():h('header',{class:'kop'}),...(st&&['open','dicht','antwoord'].includes(st.fase)?[lampjes()]:[]),h('main',{class:'binnen'+(midden?' midden':'')},...k));scrollTo(0,0)}
 
 // ---- aanmelden
 function start(melding,naam){st=null;sleutel='start';achter(0);let f;
