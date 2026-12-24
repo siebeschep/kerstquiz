@@ -11,7 +11,18 @@ const FIG=['rendier','pinguin','elf','uil','koekman','vos','ijsbeer','kat','note
 function lampjes(){const K=['geel','rood','groen','blauw','rood'],n=st.ronde-1,vorm=VORM[n%12],snoer=['#2B4A36','#3A2A24','#C9A24B','#8E2226'][n%4];
  return h('div',{class:'lampjes '+vorm,style:`--snoer:${snoer};--zak:${(((HOOG[vorm]||.625)-.5)*5.9).toFixed(2)}rem`,role:'img','aria-label':`Vraag ${st.k} van 5`},[1,2,3,4,5].map(i=>{const k=i<=st.k?K[(i-1+n)%5]:'uit';return h('span',{class:(i===st.k?'nu ':'')+k,style:`background-image:url(img/${vorm}_${k}.webp?v=2)`},i)}))}
 function toon(midden,...k){if(st&&st.ronde){const z=i=>i?i:'';app.style.setProperty('--strook',`url(img/strook${z((st.ronde+st.k)%4)}.webp)`);app.style.setProperty('--kaart',`url(img/kaart${z((st.ronde*2+st.k)%4)}.webp)`)}
- app.replaceChildren(st?kop():h('header',{class:'kop'}),...(st&&['open','dicht','antwoord'].includes(st.fase)?[lampjes()]:[]),h('main',{class:'binnen'+(midden?' midden':'')},...k),oefen!=null?oefenVoet():'');scrollTo(0,0)}
+ app.replaceChildren(st?kop():h('header',{class:'kop'}),...(st&&['open','dicht','antwoord'].includes(st.fase)?[lampjes()]:[]),h('main',{class:'binnen'+(midden?' midden':'')},...k),oefen!=null?oefenVoet():'');scrollTo(0,0);pas(true)}
+// ---- alles op één scherm: eerst versiering en ruimte kleiner, dan pas de tekst. Lukt het echt niet, dan wijst een pijl naar beneden.
+let hoogst=0,breed=0;
+function pas(opnieuw){const v=window.visualViewport,H=v?v.height*(v.scale||1):innerHeight,R=document.documentElement;
+ if(breed!==innerWidth){breed=innerWidth;hoogst=0}hoogst=Math.max(hoogst,H,innerHeight);
+ const typt=document.activeElement?.matches?.('input.veld')&&H<hoogst-130;app.classList.toggle('toetsen',!!typt);
+ app.style.minHeight='0';const past=()=>app.getBoundingClientRect().height<=Math.floor(H);
+ const S=[[0,20],[1,20],[1,19],[2,20],[2,19],[2,18],[2,17],[3,18],[3,17],[3,16],[3,15],[3,14]];let i=opnieuw?0:+(app.dataset.stap||0);
+ for(;i<S.length;i++){app.dataset.dicht=S[i][0];R.style.fontSize=S[i][1]+'px';if(past())break}
+ app.dataset.stap=Math.min(i,S.length-1);const ok=i<S.length;app.style.minHeight=typt?'0':'';$('#meer').hidden=ok||typt;if(ok&&scrollY)scrollTo(0,0);meer()}
+function meer(){const m=$('#meer');if(!m.hidden&&scrollY+innerHeight>=document.documentElement.scrollHeight-24)m.style.opacity=0;else m.style.opacity=1}
+addEventListener('scroll',meer,{passive:true});addEventListener('resize',()=>pas(true));window.visualViewport?.addEventListener('resize',()=>pas(true));document.fonts?.ready.then(()=>pas(true));addEventListener('focusout',()=>setTimeout(()=>pas(true),250));
 
 // ---- aanmelden
 function start(melding,naam){st=null;sleutel='start';achter(0);let f;
@@ -34,11 +45,12 @@ async function stuur(){if(bezig||!wacht)return;bezig=true;const w=wacht;wacht=nu
   if(r.ok){live.sein('kq-ps');if(!wacht)gelukt=w}else if(r.fout==='dicht'&&st&&st.nr===w.nr&&st.fase==='open')haal()}
  catch{bezig=false;if(!wacht)wacht=w;setTimeout(stuur,1200)}
  status();trap();if(wacht&&!bezig)setTimeout(stuur,60)}
-function status(){const s=$('#status');if(!s||!st||st.fase!=='open')return;const mijn=wacht||bezig;const keuze=TIK.includes(st.soort),nodig=st.soort==='meer'?st.extra.aantal:['volgorde','koppel'].includes(st.soort)?st.opties.length:0,al=nodig?delen(concept).length:0;
+function status(){status_();pas()}
+function status_(){const s=$('#status');if(!s||!st||st.fase!=='open')return;const mijn=wacht||bezig;const keuze=TIK.includes(st.soort),nodig=st.soort==='meer'?st.extra.aantal:['volgorde','koppel'].includes(st.soort)?st.opties.length:0,al=nodig?delen(concept).length:0;
  if(vol){vol=false;s.hidden=false;s.className='status let';s.textContent=`Je koos er al ${nodig}. Tik eerst op eentje dat weg mag.`;return}
  if(nodig&&al<nodig){s.hidden=!al;s.className='status';s.textContent=st.soort==='meer'?`Kies er nog ${nodig-al}.`:st.soort==='koppel'?`Nog ${nodig-al} te gaan.`:`Tik nu op nummer ${al+1}.`;return}
- if(st.snel){s.hidden=!vastgezet();s.className='status'+(mijn?'':' ok');s.textContent=mijn?'Even versturen…':'Je antwoord ligt vast. Goed gespeeld!';return}
- if(keuze){s.hidden=concept==='';s.className='status'+(mijn?'':' ok');s.textContent=mijn?'Even versturen…':'Je antwoord is binnen. Veranderen mag nog.'}
+ if(st.snel){s.hidden=!vastgezet();s.className='status'+(mijn?'':' ok');s.textContent=mijn?'Even versturen…':'Je antwoord ligt vast!';return}
+ if(keuze){s.hidden=concept==='';s.className='status'+(mijn?'':' ok');s.textContent=mijn?'Even versturen…':'Binnen! Veranderen mag nog.'}
  else{s.hidden=bewerk;s.className='status'+(mijn?'':' ok');s.textContent=mijn?'Even versturen…':'Je antwoord is binnen.'}}
 
 // ---- vraag
@@ -64,7 +76,7 @@ function vraagKoppel(){const uit=h('div',{class:'groep'}),li=st.extra.links;let 
  maak();return uit}
 // ---- op een kaart of tekening tikken; plaatsen in duizendsten van de breedte
 const op=(t,src,kl,alt)=>{const[x,y]=t.split(',').map(Number);return h('img',{class:kl,src,alt,style:`left:${x/10}%;top:${y/st.extra.hoog*100}%`})};
-function plaat(...k){return h('div',{class:'kaartje',style:`aspect-ratio:1000/${st.extra.hoog}`},h('img',{class:'grond',src:`img/${st.extra.plaat}.webp`,alt:'',draggable:'false'}),...k)}
+function plaat(...k){return h('div',{class:'kaartje',style:`aspect-ratio:1000/${st.extra.hoog};--r:${(1000/st.extra.hoog).toFixed(3)}`},h('img',{class:'grond',src:`img/${st.extra.plaat}.webp`,alt:'',draggable:'false'}),...k)}
 function vraagPlaats(){const d=plaat();const teken=()=>{d.querySelector('.speld')?.remove();if(concept)d.append(op(concept,'img/speld.webp','speld','Jouw speld'))};
  d.addEventListener('click',e=>{const b=d.getBoundingClientRect();concept=`${Math.max(0,Math.min(1000,Math.round((e.clientX-b.left)/b.width*1000)))},${Math.max(0,Math.min(st.extra.hoog,Math.round((e.clientY-b.top)/b.height*st.extra.hoog)))}`;navigator.vibrate?.(30);teken();bewaar(concept,true);status()});
  teken();return h('div',{class:'groep'},h('p',{class:'hulp'},'Tik op de juiste plaats.'),d)}
@@ -161,7 +173,7 @@ function oefenKijk(){const a=concept.trim(),o=OEF[oefen],S=SEP[o.soort];let f=0;
 // in de quiz staan de hints op het grote scherm; hier tonen we ze zelf
 function oefenHints(){const d=h('div',{class:'groep hints'}),maak=()=>d.replaceChildren(h('p',{class:'hulp'},'In de quiz staan de hints op het grote scherm.'),...st.hints.slice(0,st.hint+1).map((t,i)=>h('div',{class:'hintje'},`${i+1}. ${t}`)),st.hint<st.hints.length-1?h('button',{class:'knop stil',type:'button',onclick:()=>{st.hint++;maak();trap()}},'Toon nog een hint'):'');maak();return d}
 function oefenVoet(){return h('footer',{class:'voet',id:'oefvoet'},...oefenInhoud())}
-function oefenInhoud(){const klaar=st.fase==='antwoord';return[klaar?h('button',{class:'knop',onclick:()=>oefening(oefen+1)},oefen+1<OEF.length?'Volgende oefening':'Klaar met oefenen'):st.klaar?h('button',{class:'knop',onclick:oefenKijk},'Was het juist?'):'',klaar&&oefen+1===OEF.length?'':h('button',{class:'knop stil',onclick:()=>oefening(99)},'Stop met oefenen')]}
+function oefenInhoud(){const klaar=st.fase==='antwoord';return[klaar?h('button',{class:'knop',onclick:()=>oefening(oefen+1)},oefen+1<OEF.length?'Volgende oefening':'Klaar met oefenen'):h('button',{class:'knop',style:st.klaar?'':'visibility:hidden',onclick:oefenKijk},'Was het juist?'),klaar&&oefen+1===OEF.length?'':h('button',{class:'knop stil',onclick:()=>oefening(99)},'Stop met oefenen')]}
 function oefenKnop(){$('#oefvoet')?.replaceChildren(...oefenInhoud())}
 if(token){achter(0);toon(true,h('h1',{},'Welkom terug!'),h('p',{},'Even je spel ophalen…'))}
 haal();
