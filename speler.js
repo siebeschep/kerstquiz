@@ -5,7 +5,9 @@ bewaard.zet('kq_groot',null);
 sneeuw(16);
 function achter(n){const u=`url(img/${n?'bg'+n:'dorp'}.webp?v=3)`;const a=$('#achter');if(a.dataset.u!==u){a.dataset.u=u;a.style.backgroundImage=u;a.style.backgroundPositionX=n?'36%':'6%'}}
 function kop(){const r=st&&st.ronde;return h('header',{class:'kop'},r?h('img',{src:`img/ronde${r}.webp`,alt:''}):null,h('b',{},r?`Ronde ${r}: ${st.thema}`:(st?st.naam:'')))}
-function lampjes(){const K=['geel','rood','groen','blauw','rood'];return h('div',{class:'lampjes','aria-label':`Vraag ${st.k} van 5`},[1,2,3,4,5].map(i=>{const k=i<=st.k?K[i-1]:'uit';return h('span',{class:(i===st.k?'nu ':'')+k,style:`background-image:url(img/lamp_${k}.webp)`},i)}))}
+// zelfde slinger als in de PowerPoint: vorm, kleuren en snoer wisselen per ronde
+function lampjes(){const K=['geel','rood','groen','blauw','rood'],n=st.ronde-1,vorm=['lamp','lantaarn','gster','bol'][n%4],snoer=['#2B4A36','#3A2A24','#C9A24B','#8E2226'][n%4];
+ return h('div',{class:'lampjes '+vorm,style:`--snoer:${snoer}`,role:'img','aria-label':`Vraag ${st.k} van 5`},[1,2,3,4,5].map(i=>{const k=i<=st.k?K[(i-1+n)%5]:'uit';return h('span',{class:(i===st.k?'nu ':'')+k,style:`background-image:url(img/${vorm}_${k}.webp?v=2)`},i)}))}
 function toon(midden,...k){app.replaceChildren(st?kop():h('header',{class:'kop'}),...(st&&['open','dicht','antwoord'].includes(st.fase)?[lampjes()]:[]),h('main',{class:'binnen'+(midden?' midden':'')},...k));scrollTo(0,0)}
 
 // ---- aanmelden
@@ -50,7 +52,7 @@ setInterval(klok,250);
 function teken(){
  const f=st.fase;
  if(f==='lobby'){achter(0);toon(true,h('img',{class:'zweef',src:'img/ronde7.webp',alt:''}),h('h1',{},`Dag ${st.naam}!`),h('p',{},'Je doet mee. De eerste vraag verschijnt hier vanzelf.'),h('p',{},'Laat dit scherm gewoon openstaan.'))}
- else if(f==='ronde'){achter(st.ronde);toon(true,h('img',{class:'zweef ploep',src:`img/ronde${st.ronde}.webp`,alt:''}),h('h1',{},`Ronde ${st.ronde}`),h('h1',{style:'color:var(--goud)'},st.thema),st.seconden?h('p',{},'Je hebt 60 seconden per vraag.'):null,st.max===40?h('p',{},'Deze ronde telt dubbel!'):null,st.max===60?h('p',{},'Gok een getal. Wie er het dichtst bij zit, krijgt ook punten.'):null)}
+ else if(f==='ronde'){achter(st.ronde);for(const k of['geel','rood','groen','blauw','uit'])new Image().src=`img/${['lamp','lantaarn','gster','bol'][(st.ronde-1)%4]}_${k}.webp?v=2`;toon(true,h('img',{class:'zweef ploep',src:`img/ronde${st.ronde}.webp`,alt:''}),h('h1',{},`Ronde ${st.ronde}`),h('h1',{style:'color:var(--goud)'},st.thema),st.seconden?h('p',{},'Je hebt 60 seconden per vraag.'):null,st.max===40?h('p',{},'Deze ronde telt dubbel!'):null,st.max===60?h('p',{},'Gok een getal. Wie er het dichtst bij zit, krijgt ook punten.'):null)}
  else if(f==='open'){achter(st.ronde);navigator.vibrate?.(80);
   toon(false,h('h1',{},st.vraag),st.seconden?h('div',{class:'klok',id:'klok',role:'timer'},h('div',{},h('i')),h('span')):null,['keuze','waar'].includes(st.soort)?vraagKeuze():vraagOpen(),h('div',{class:'status',id:'status',role:'status',hidden:true}));klok();status()}
  else if(f==='dicht'){achter(st.ronde);const a=st.mijn;toon(false,h('h1',{},st.vraag),a?h('div',{class:'briefje'},h('small',{},'Jouw antwoord'),a):h('p',{},'Je hebt niets ingevuld. Volgende keer beter!'),h('div',{class:'status'},'Antwoorden zijn gesloten. Kijk naar het grote scherm.'))}
