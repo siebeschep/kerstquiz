@@ -13,6 +13,12 @@ async function wakker(){if(document.visibilityState!=='visible'||vraagt||(slot&&
  vraagt=false}
 for(const e of['visibilitychange','click','touchend','keydown'])document.addEventListener(e,wakker,{passive:true});
 for(const e of['pageshow','focus','load'])addEventListener(e,wakker);setInterval(wakker,10000);wakker();
+// een antwoord uit meerdere stukken naast het juiste leggen: per stuk juist of fout
+function stukVoorStuk(soort,goed,mijn){mijn=mijn||'';
+ if(soort==='koppel'){const M=Object.fromEntries(mijn.split(' + ').filter(Boolean).map(x=>x.split(' = ')));return goed.split(' + ').map(x=>{const[l,j]=x.split(' = ');return{l,t:M[l]||'',j,ok:M[l]===j}})}
+ if(soort==='volgorde'){const M=mijn.split(' → ');return goed.split(' → ').map((j,i)=>({l:String(i+1),t:M[i]||'',j,ok:M[i]===j}))}
+ if(soort==='meer'){const G=goed.split(' + ');return mijn.split(' + ').filter(Boolean).map(t=>({l:'',t,j:'',ok:G.includes(t)}))}
+ return null}
 const BAL=['effen0','effen3','effen2','effen1'];
 // één verzoek tegelijk; komt er intussen een nieuwe vraag, dan volgt er precies één extra
 function enkel(f){let nu=null,na=null;const uit=()=>{if(!nu){nu=f().finally(()=>{nu=null});return nu}return na??=nu.then(()=>{na=null;return uit()})};return uit}

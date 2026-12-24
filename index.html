@@ -1,5 +1,5 @@
 <!doctype html><html lang="nl-BE"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Kerstquiz 2026</title>
-<meta name="robots" content="noindex"><meta name="theme-color" content="#101D40"><link rel="icon" href="img/icoon.png"><link rel="apple-touch-icon" href="img/icoon.png"><link rel="preload" href="img/letter.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="stijl.css?v=19">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#101D40"><link rel="icon" href="img/icoon.png"><link rel="apple-touch-icon" href="img/icoon.png"><link rel="preload" href="img/letter.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="stijl.css?v=20">
 <style>
 #app{position:relative;z-index:1;min-height:100dvh;max-width:36rem;margin:auto;display:flex;flex-direction:column;padding:max(.6rem,env(safe-area-inset-top)) 1rem max(1rem,env(safe-area-inset-bottom))}
 .kop{display:flex;align-items:center;gap:.6rem;min-height:3rem;font-size:.95rem}
@@ -36,6 +36,9 @@ p{font-size:1.15rem;text-wrap:pretty;text-shadow:0 2px 8px #000a}
 .optie .leeg{border:3px dashed #a99a72;border-radius:50%;width:2.5rem;height:2.5rem;margin:.3rem;padding:0}
 .vlg[aria-pressed=true]::after{display:none!important}.vlg i{font-size:1.25rem}.optie.vlg{padding-right:.9rem;font-size:1.25rem;line-height:1.15}
 .hulp{color:var(--goud)}
+.paren{display:grid;text-align:left;font-size:1.15rem;line-height:1.2}.paar{display:grid;padding:.5rem .1rem;border-top:2px solid #1b2a4e22}.paar:first-child{border:0}.briefje .paar small{margin:0;font-size:.92rem;color:#5b5f73}.paar b{font-weight:400}
+.nakijk .paar{grid-template-columns:2rem 1fr;gap:.6rem;align-items:center}.nakijk .paar>i{font:700 1.15rem system-ui;font-style:normal;width:2rem;height:2rem;border-radius:50%;display:grid;place-items:center;color:#fff}.nakijk .ok>i{background:var(--groen)}.nakijk .mis>i{background:var(--rood)}.nakijk .paar>i:empty{display:none}.nakijk .paar>span{display:grid}.paar em{font-style:normal;font-size:1rem;color:#9a1f24}
+.nakijk>small{font-size:1.1rem}
 .rijtje{display:inline-grid;text-align:left;font-size:1.3rem}
 .samen{display:flex;align-items:flex-end;justify-content:center;gap:.4rem}.samen img{width:8rem;height:auto}.samen .ster{width:6.5rem;align-self:center}
 .kaartje{position:relative;width:100%;border:5px solid #FBF3E1;border-radius:.8rem;box-shadow:0 5px 14px #0008;cursor:crosshair;touch-action:manipulation;user-select:none;max-width:min(100%,60vh);margin:0 auto}
@@ -52,7 +55,7 @@ p{font-size:1.15rem;text-wrap:pretty;text-shadow:0 2px 8px #000a}
 .status{display:flex;align-items:center;gap:.7rem;min-height:3.2rem;padding:.6rem 1rem;border-radius:1rem;background:#0c1838d9;font-size:1.05rem}
 .status.ok{background:var(--groen)}.status.let{background:#7a4a00}
 .status[hidden]{display:none}
-.briefje{background:var(--kaart,url(img/kaart.webp)) center/100% 100% no-repeat;color:var(--inkt);padding:1.55rem 1.8rem 1.65rem;font-size:1.6rem;line-height:1.2;text-align:center;filter:drop-shadow(0 4px 8px #0006);width:100%}
+.briefje{border:1px solid transparent;border-image:var(--kaart,url(img/kaart.webp)) 92 140 fill/1.9rem 2.9rem stretch;color:var(--inkt);padding:1.55rem 1.8rem 1.65rem;font-size:1.6rem;line-height:1.2;text-align:center;filter:drop-shadow(0 4px 8px #0006);width:100%}
 .briefje small{display:block;font-size:.95rem;margin-bottom:.2rem}
 .klok{display:flex;align-items:center;gap:.8rem;font-size:1.3rem;font-variant-numeric:tabular-nums}
 .klok div{flex:1;height:.8rem;border-radius:1rem;background:#ffffff33;overflow:hidden}.klok div i{display:block;height:100%;background:var(--goud);border-radius:1rem;transition:width 1s linear}
@@ -67,4 +70,4 @@ form{display:grid;gap:1rem;width:100%}label{font-size:1.25rem}
 @media(min-width:760px){.platen{grid-template-columns:repeat(4,1fr)}.groep.vier,.groep.zes{grid-template-columns:1fr 1fr}#app{max-width:46rem}h1{font-size:1.9rem}.ballen{max-width:30rem}}
 @media(max-height:620px) and (min-width:600px){.ballen{max-width:22rem}.lampjes{display:none}}
 </style></head><body><div class="achter" id="achter"></div><div id="app"></div><div id="net" role="status" hidden>Even geen internet. We proberen het vanzelf opnieuw.</div>
-<noscript>Zet JavaScript aan om mee te spelen.</noscript><script src="config.js?v=19"></script><script src="gedeeld.js?v=17"></script><script src="speler.js?v=17"></script></body></html>
+<noscript>Zet JavaScript aan om mee te spelen.</noscript><script src="config.js?v=20"></script><script src="gedeeld.js?v=17"></script><script src="speler.js?v=17"></script></body></html>
