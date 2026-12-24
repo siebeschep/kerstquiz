@@ -1,5 +1,6 @@
-const app=$('#app'); let token=bewaard.lees('kq_token'), st=null, sleutel='', fouten=0, lus=null, rest=null, restOp=0;
-let concept='', bewerk=true, wacht=null, bezig=false, gelukt=null, tik=null;
+const app=$('#app'); const koek=()=>(document.cookie.match(/(?:^|; )kq_token=([0-9a-f-]{36})/)||[])[1]||null, onthou=t=>{bewaard.zet('kq_token',t);document.cookie=`kq_token=${t||''};path=/kerstquiz;max-age=${t?604800:0};SameSite=Lax`};
+let token=bewaard.lees('kq_token')||koek(), st=null, sleutel='', fouten=0, lus=null, rest=null, restOp=0;
+let anders=0, concept='', bewerk=true, wacht=null, bezig=false, gelukt=null, tik=null;
 if(bewaard.lees('kq_groot'))document.documentElement.classList.add('groot');
 sneeuw(16);
 function achter(n){const u=`url(img/${n?'bg'+n:'dorp'}.webp)`;const a=$('#achter');if(a.dataset.u!==u){a.dataset.u=u;a.style.backgroundImage=u;a.style.backgroundPositionX=n?'36%':'6%'}}
@@ -16,8 +17,9 @@ function start(melding,naam){st=null;sleutel='start';achter(0);let f;
  toon(true,h('h1',{},'Kerstquiz 2026'),f);
  async function doe(n,verder){if(!n){start('Typ eerst je voornaam.');return}kn.disabled=true;kn.textContent='Even geduld…';
   try{const r=await rpc('kq_meedoen',{p_naam:n,p_verder:verder});
-   if(r.token){token=r.token;bewaard.zet('kq_token',token);wakker();haal()}
-   else if(r.fout==='bestaat')toon(true,h('h1',{},`Er doet al een ${r.naam} mee.`),h('p',{},'Ben jij dat zelf?'),h('button',{class:'knop',onclick:()=>doe(n,true)},`Ja, ik ben ${r.naam}`),h('button',{class:'knop stil',onclick:()=>start('Zet er een letter bij, bijvoorbeeld '+r.naam+' V.',r.naam+' ')},'Nee, ik ben iemand anders'));
+   if(r.token){token=r.token;onthou(token);wakker();haal()}
+   else if(r.fout==='nieuw')toon(true,h('h1',{},'De quiz is al bezig'),h('p',{},'Speelde je daarnet al mee? Geef dan dezelfde naam in als toen, dan heb je al je punten nog.'),h('button',{class:'knop',onclick:()=>start(null,'')},'Ik speelde al mee'),h('button',{class:'knop stil',onclick:()=>doe(n,true)},`${n} is een nieuwe speler`));
+   else if(r.fout==='bestaat')toon(true,h('h1',{},`Er doet al een ${r.naam} mee.`),h('p',{},'Ben jij dat zelf? Dan ga je verder met al je punten.'),h('button',{class:'knop',onclick:()=>doe(n,true)},`Ja, ik ben ${r.naam}`),h('button',{class:'knop stil',onclick:()=>start('Zet er een letter bij, bijvoorbeeld '+r.naam+' V.',r.naam+' ')},'Nee, ik ben iemand anders'));
    else start(r.fout==='vol'?'Er doen al te veel mensen mee. Vraag het aan de presentator.':'Dat lukte niet. Probeer nog eens.',n)
   }catch{start('Geen verbinding. Kijk of je internet hebt en probeer opnieuw.',n)}}}
 
@@ -57,22 +59,23 @@ function teken(){
   toon(true,j||st.dichtbij?h('img',{class:'ploep',style:'width:9rem',src:'img/ster.webp',alt:''}):null,h('h1',{},j?'Juist!':st.dichtbij?'Heel dichtbij!':st.mijn?'Helaas, niet juist':'Je had niets ingevuld'),
    st.mijn&&!j?h('p',{},'Jij antwoordde: '+st.mijn):null,h('div',{class:'briefje'},h('small',{},'Het juiste antwoord'),ant));
   if(j&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const r=h('div',{class:'regen'});for(let i=0;i<14;i++)r.append(h('img',{src:'img/ster.webp',alt:'',style:`left:${Math.random()*96}%;animation-delay:${Math.random()*.9}s`}));document.body.append(r);setTimeout(()=>r.remove(),4500)}}
- else if(f==='pauze'){achter(0);toon(true,h('img',{class:'zweef',src:'img/ronde4.webp',alt:''}),h('h1',{},'Pauze!'),h('p',{},'Smakelijk! Straks gaan we verder met deel 2.'),h('p',{},'Je hoeft niets te doen.'))}
+ else if(f==='pauze'){achter(0);toon(true,h('img',{class:'zweef',src:'img/ronde4.webp',alt:''}),h('h1',{},'Pauze!'),h('p',{},'Smakelijk! Straks gaan we verder met deel 2.'),h('p',{},'Je mag je gsm wegleggen: je punten blijven bewaard. Open daarna gewoon deze pagina opnieuw.'))}
  else if(f==='einde'){achter(0);toon(true,h('img',{class:'zweef',src:'img/ster.webp',alt:''}),h('h1',{},'De quiz is gedaan!'),h('p',{},'Wie wint er? Kijk naar het grote scherm.'))}
  else if(f==='uitslag'){achter(0);const p=st.plaats;toon(true,h('img',{class:'ploep',style:'width:9rem',src:'img/ster.webp',alt:''}),h('h1',{},p===1?`Gewonnen! Proficiat, ${st.naam}!`:`Je bent ${p}${p===1||p===8||p>=20?'ste':'de'}, ${st.naam}!`),h('div',{class:'briefje'},h('small',{},'Jouw punten'),st.punten),h('p',{},`Je had ${st.aantal_juist} van de 55 vragen juist.`),h('p',{},'Bedankt om mee te spelen en zalig Kerstmis!'))}
 }
 async function haal(){clearTimeout(lus);if(!token){start();return}let wachttijd=1000;
  try{const r=await rpc('kq_speler',{p_token:token});fouten=0;$('#net').hidden=true;
-  if(r.fout){token=null;bewaard.zet('kq_token',null);start('Vul je naam opnieuw in om mee te spelen.');return}
+  if(r.fout){token=null;onthou(null);start('Vul je naam opnieuw in om mee te spelen.');return}
   const oud=st;st=r;rest=r.rest;restOp=performance.now();
   const s=[r.fase,r.nr,r.naam,r.fase==='antwoord'?r.juist+'|'+r.dichtbij+'|'+r.mijn:r.fase==='dicht'?r.mijn:r.fase==='uitslag'?r.plaats+'|'+r.punten:''].join('§');
   if(s!==sleutel){
    if(r.fase==='open'&&(!oud||oud.nr!==r.nr||oud.fase!=='open')){if(!oud||oud.nr!==r.nr||oud.fase!=='open'){concept=r.mijn||'';bewerk=!r.klaar;gelukt=null}}
    if(oud&&oud.fase==='open'&&r.fase==='dicht'&&tik&&concept.trim()&&concept.trim()!==r.mijn){clearTimeout(tik);tik=null;wacht={nr:r.nr,tekst:concept.trim(),klaar:true};stuur()}
    sleutel=s;teken()}
-  else if(r.fase==='open'&&!wacht&&!bezig&&['keuze','waar'].includes(r.soort)&&r.mijn&&r.mijn!==concept&&!concept){concept=r.mijn;teken()}
+  else if(r.fase==='open'&&!wacht&&!bezig&&r.klaar&&r.mijn!==concept&&(['keuze','waar'].includes(r.soort)||!bewerk)){if(++anders>1){anders=0;concept=r.mijn;teken()}}else anders=0; // presentator paste het aan
  }catch{if(++fouten>=3)$('#net').hidden=false;wachttijd=2000}
  lus=setTimeout(haal,document.hidden?6000:wachttijd+Math.random()*250)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token)haal()});
-addEventListener('online',()=>{if(token)haal()});
+addEventListener('online',()=>{if(token)haal()});addEventListener('pageshow',e=>{if(e.persisted&&token)haal()});
+if(token){achter(0);toon(true,h('h1',{},'Welkom terug!'),h('p',{},'Even je spel ophalen…'))}
 haal();
