@@ -1,4 +1,4 @@
-<!doctype html><html lang="nl-BE"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Uitslag · Kerstquiz 2026</title><meta name="robots" content="noindex"><meta name="theme-color" content="#101D40"><link rel="icon" href="img/icoon.png"><link rel="stylesheet" href="stijl.css?v=3">
+<!doctype html><html lang="nl-BE"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Uitslag · Kerstquiz 2026</title><meta name="robots" content="noindex"><meta name="theme-color" content="#101D40"><link rel="icon" href="img/icoon.png"><link rel="stylesheet" href="stijl.css?v=4">
 <style>
 :root,:root.groot{font-size:20px;--i:calc(min(100vw,177.778vh)/13.3333)}
 html,body{overflow:hidden}body{background-image:url(img/uitslag.webp);cursor:default;user-select:none;-webkit-user-select:none}
@@ -9,8 +9,14 @@ h1{left:calc(var(--i)*.75);top:calc(var(--i)*.45);height:calc(var(--i)*.9);displ
 .v{display:flex;align-items:center;justify-content:center;border-radius:calc(var(--i)*.08);background:center/100% 100% no-repeat;font-size:calc(var(--f)*.6);color:var(--inkt);white-space:nowrap;overflow:hidden;padding:0 .4em;height:var(--f)}
 .plank{background-image:url(img/plank.webp);color:#fff}.papier{background-image:url(img/papier.webp)}.goud{background-image:url(img/goud.webp)}.kop{color:#CBD6F2;font-size:calc(var(--i)*.28)}.kop.goud{color:var(--inkt)}
 .bal{background:center/contain no-repeat;display:grid;place-items:center;color:#fff;font-size:calc(var(--f)*.5);padding-top:calc(var(--f)*.29)}.bal.een{color:var(--inkt)}
-.weg{clip-path:inset(0 0 100% 0)}.veeg{animation:veeg 5s linear both}@keyframes veeg{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
-@media(prefers-reduced-motion:reduce){.veeg{clip-path:none}}
+.dicht{visibility:hidden}
+.pak{height:var(--f);z-index:2}.pak i{position:absolute;inset:calc(var(--f)*-.07) calc(var(--f)*-.12);background:center/100% 100% no-repeat}.pak i.a{clip-path:inset(0 50% 0 0)}.pak i.b{clip-path:inset(0 0 0 50%)}
+.pak img{position:absolute;left:50%;top:50%;height:calc(var(--f)*1.35);transform:translate(-50%,-52%);filter:drop-shadow(0 3px 4px #0006)}
+.winnaar{background-image:url(img/goud.webp);color:var(--inkt)}
+.ster{width:calc(var(--i)*.34);z-index:5;pointer-events:none}
+#donker{position:fixed;inset:0;z-index:1;background:#050a1cd9;opacity:0;pointer-events:none}
+.licht{z-index:3!important}
+#gloed{z-index:1;border-radius:50%;background:radial-gradient(closest-side,#ffd65ab0,#ffd65a00);opacity:0}
 .gordijn{position:fixed;top:0;bottom:0;width:50.5vw;z-index:3;background:right center/100% 100% url(img/gordijn.webp);box-shadow:0 0 40px #000a;transition:transform 3.5s cubic-bezier(.5,0,.3,1)}
 .gordijn.l{left:0}.gordijn.r{right:0;transform:scaleX(-1)}.open .gordijn.l{transform:translateX(-104%)}.open .gordijn.r{transform:translateX(104%) scaleX(-1)}
 #start{position:fixed;inset:0;z-index:4;display:grid;place-items:center;text-align:center;padding:1rem;transition:opacity .5s}
@@ -20,4 +26,4 @@ h1{left:calc(var(--i)*.75);top:calc(var(--i)*.45);height:calc(var(--i)*.9);displ
 .open #start{opacity:0;pointer-events:none}
 #klaar{position:fixed;right:1.2rem;bottom:1rem;z-index:2;background:#0b1535cc;border-radius:.7rem;padding:.5rem .9rem;font-size:.9rem;opacity:0;transition:opacity .6s}#klaar.aan{opacity:1}
 </style></head><body><div id="zaal"><div id="dia"></div></div><div class="gordijn l"></div><div class="gordijn r"></div><div id="start"></div><div id="klaar"></div>
-<script src="config.js?v=3"></script><script src="gedeeld.js?v=3"></script><script src="uitslag.js?v=3"></script></body></html>
+<script src="config.js?v=4"></script><script src="gedeeld.js?v=4"></script><script src="uitslag.js?v=4"></script></body></html>
