@@ -20,7 +20,7 @@ let hoogst=0,breed=0;
 // zo groot mogelijk eerst: [versie, lettergrootte, krap]. Pas als niets op 20 past, gaat het kleiner.
 const S=[[0,26],[0,25],[0,24],[1,25,1],[0,23],[1,24,1],[2,25],[2,24],[0,22],[1,23,1],[2,23],[0,21],[1,22,1],[2,22],[1,21,1],[2,21],[1,20,1],[2,20],[1,19,1],[2,19],[1,18,1],[2,18],[3,24],[3,23],[3,22],[3,21],[3,20],[3,19],[3,18],[2,17],[3,17],[3,16],[3,15],[3,14]];
 // steekt er ergens tekst uit zijn vak, of staat een antwoord op drie regels?
-const uitgelopen=()=>{for(const e of app.querySelectorAll('.optie>*,.knop,.grotebal,.plaat>span,.regel,h1,.hulp,.koppel>*,.vakken,.inhoud,.zak'))if(e.scrollWidth>e.clientWidth+1&&e.clientWidth)return true;for(const e of app.querySelectorAll('.optie>span,.plaat>span'))if(e.getBoundingClientRect().height>2.5*parseFloat(getComputedStyle(e).lineHeight))return true;return app.scrollWidth>app.clientWidth+1};
+const uitgelopen=()=>{for(const e of app.querySelectorAll('.koppel,.optie>*,.knop,.grotebal,.plaat>span,.regel,h1,.hulp,.koppel>*,.vakken,.inhoud,.zak'))if(e.scrollWidth>e.clientWidth+1&&e.clientWidth)return true;for(const e of app.querySelectorAll('.optie>span,.plaat>span'))if(e.getBoundingClientRect().height>2.5*parseFloat(getComputedStyle(e).lineHeight))return true;return app.scrollWidth>app.clientWidth+1};
 function pas(opnieuw){const v=window.visualViewport,H=v?v.height*(v.scale||1):innerHeight,R=document.documentElement;
  if(breed!==innerWidth){breed=innerWidth;hoogst=0}hoogst=Math.max(hoogst,H,innerHeight);
  const typt=document.activeElement?.matches?.('input.veld')&&H<hoogst-130;app.classList.toggle('toetsen',!!typt);
