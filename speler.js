@@ -21,19 +21,29 @@ let hoogst=0,breed=0;
 const S=[[0,26],[0,25],[0,24],[1,25,1],[0,23],[1,24,1],[2,25],[2,24],[0,22],[1,23,1],[2,23],[0,21],[1,22,1],[2,22],[1,21,1],[2,21],[1,20,1],[2,20],[1,19,1],[2,19],[1,18,1],[2,18],[3,24],[3,23],[3,22],[3,21],[3,20],[3,19],[3,18],[2,17],[3,17],[3,16],[3,15],[3,14]];
 // steekt er ergens tekst uit zijn vak, of staat een antwoord op drie regels?
 const uitgelopen=()=>{for(const e of app.querySelectorAll('.koppel,.optie>*,.knop,.grotebal,.plaat>span,.regel,h1,.hulp,.koppel>*,.vakken,.inhoud,.zak'))if(e.scrollWidth>e.clientWidth+1&&e.clientWidth)return true;for(const e of app.querySelectorAll('.optie>span,.plaat>span'))if(e.getBoundingClientRect().height>2.5*parseFloat(getComputedStyle(e).lineHeight))return true;return app.scrollWidth>app.clientWidth+1};
-function pas(opnieuw){const v=window.visualViewport,H=v?v.height*(v.scale||1):innerHeight,R=document.documentElement;
- if(breed!==innerWidth){breed=innerWidth;hoogst=0}hoogst=Math.max(hoogst,H,innerHeight);
- const typt=document.activeElement?.matches?.('input.veld')&&H<hoogst-130;app.classList.toggle('toetsen',!!typt);
+let sinds=-1e9,toetsH=0,letter=26;const aanraak=matchMedia('(pointer:coarse)').matches;
+// het toestel schuift het beeld soms weg voor het toetsenbord: hou de vraag dan toch bovenaan in beeld
+function plak(){const v=window.visualViewport,nu=+(app.dataset.schuif||0);if(!app.classList.contains('toetsen')||!v||v.scale>1.05){if(nu){app.style.transform='';app.dataset.schuif=0}return}
+ const d=Math.max(0,Math.round(v.offsetTop-(app.getBoundingClientRect().top-nu)));if(Math.abs(d-nu)<2)return;app.dataset.schuif=d;app.style.transform=d?`translateY(${d}px)`:''}
+function zetStap(i){app.dataset.dicht=S[i][0];app.toggleAttribute('data-krap',!!S[i][2]);app.style.setProperty('--groei','0rem');app.style.setProperty('--kx','0vh');document.documentElement.style.fontSize=S[i][1]+'px';regels()}
+function pas(opnieuw){const v=window.visualViewport,R=document.documentElement;let H=v?v.height*(v.scale||1):innerHeight;
+ if(breed!==innerWidth){breed=innerWidth;hoogst=0;toetsH=0}hoogst=Math.max(hoogst,H,innerHeight);
+ // typen: het toetsenbord is open, of gaat zo meteen open (dan alvast plaats maken, zodat er maar één keer iets beweegt)
+ const veld=!!document.activeElement?.matches?.('input.veld'),open=veld&&H<hoogst-130,typt=open||veld&&aanraak&&performance.now()-sinds<900;if(open)toetsH=H;else if(typt)H=toetsH||hoogst*.6;
+ app.classList.toggle('toetsen',typt);app.classList.remove('t2','t3');
  app.style.minHeight='0';const sb=st?.fase==='open'&&!typt&&st.soort!=='zak'?$('#status'):null,leeg=sb?.hidden;if(leeg){sb.hidden=false;sb.textContent='\u00a0'}const past=()=>app.getBoundingClientRect().height<=Math.floor(H)&&!((+R.style.fontSize.slice(0,-2)||20)>16&&uitgelopen());
  let i=opnieuw?0:+(app.dataset.stap||0);
- const twee=innerWidth<760&&!!app.querySelector('.koppels'),top=typt?26:app.querySelector('.zak')?21:app.querySelector('.uurwerk,.kaartje,.vlag:not(.klein)')?23:26;for(;i<S.length;i++){if(S[i][1]>top||twee&&S[i][0]<3)continue;app.dataset.dicht=S[i][0];app.toggleAttribute('data-krap',!!S[i][2]);app.style.setProperty('--groei','0rem');app.style.setProperty('--kx','0vh');R.style.fontSize=S[i][1]+'px';regels();if(past())break}
+ const twee=innerWidth<760&&!!app.querySelector('.koppels'),top=app.querySelector('.zak')?21:app.querySelector('.uurwerk,.kaartje,.vlag:not(.klein)')?23:26;
+ // tijdens het typen blijft zo veel mogelijk staan: eerst verdwijnt de titel, dan de slinger en de uitleg, dan pas worden de letters kleiner
+ if(typt)for(const L of[1,2,3]){app.classList.toggle('t2',L>1);app.classList.toggle('t3',L>2);const min=L<3?Math.min(letter,20):0;let ja=false;for(i=0;i<S.length;i++){if(S[i][1]>letter||S[i][1]<min)continue;zetStap(i);if(past()){ja=true;break}}if(ja)break}
+ else for(;i<S.length;i++){if(S[i][1]>top||twee&&S[i][0]<3)continue;zetStap(i);if(past())break}
  // is er nog plaats over, dan groeien de vakken tot het scherm mooi gevuld is
  if(i<S.length&&S[i][0]&&!typt)for(const g of[1,.8,.6,.45,.3,.15,0]){app.style.setProperty('--groei',g+'rem');if(past())break}
  // tekeningen, klok en zakken krijgen de rest
  if(i<S.length&&!typt&&app.querySelector('.zak,.uurwerk,.kaartje,.vlag:not(.klein),.tegels'))for(const g of[22,19,16,13,10,8,6,4,2,0]){app.style.setProperty('--kx',g+'vh');if(past())break}
- if(leeg){sb.hidden=true;sb.textContent=''}app.dataset.stap=Math.min(i,S.length-1);const ok=i<S.length;app.style.minHeight=typt?'0':'';$('#meer').hidden=ok||typt;if(ok&&scrollY)scrollTo(0,0);meer()}
+ if(leeg){sb.hidden=true;sb.textContent=''}app.dataset.stap=Math.min(i,S.length-1);const ok=i<S.length;app.style.minHeight=typt?'0':'';$('#meer').hidden=ok||typt;if(ok&&!typt)letter=S[i][1];if(ok&&(scrollY||typt&&v?.offsetTop))scrollTo(0,0);plak();meer()}
 function meer(){const m=$('#meer');if(!m.hidden&&scrollY+innerHeight>=document.documentElement.scrollHeight-24)m.style.opacity=0;else m.style.opacity=1}
-addEventListener('scroll',meer,{passive:true});addEventListener('resize',()=>pas(true));window.visualViewport?.addEventListener('resize',()=>pas(true));document.fonts?.ready.then(()=>pas(true));addEventListener('focusout',()=>setTimeout(()=>pas(true),250));
+addEventListener('scroll',meer,{passive:true});addEventListener('resize',()=>pas(true));window.visualViewport?.addEventListener('resize',()=>pas(true));window.visualViewport?.addEventListener('scroll',plak);addEventListener('scroll',plak,{passive:true});addEventListener('focusin',e=>{if(e.target.matches?.('input.veld')){sinds=performance.now();pas(true);setTimeout(()=>pas(true),950)}});document.fonts?.ready.then(()=>pas(true));addEventListener('focusout',()=>setTimeout(()=>pas(true),250));
 
 // ---- aanmelden
 function start(melding,naam){st=null;sleutel='start';achter(0);let f;
