@@ -17,14 +17,20 @@ function regels(){for(const e of app.querySelectorAll('.optie>span,.plaat>span')
   let z=0;for(const f of['.94em','.88em','.83em']){e.style.fontSize=f;if(!lijn()){z=1;break}}if(!z)e.style.fontSize='.94em'}}
 // ---- alles op één scherm: eerst versiering en ruimte kleiner, dan pas de tekst. Lukt het echt niet, dan wijst een pijl naar beneden.
 let hoogst=0,breed=0;
+// zo groot mogelijk eerst: [versie, lettergrootte, krap]. Pas als niets op 20 past, gaat het kleiner.
+const S=[[0,26],[0,25],[0,24],[1,25,1],[0,23],[1,24,1],[2,25],[2,24],[0,22],[1,23,1],[2,23],[0,21],[1,22,1],[2,22],[1,21,1],[2,21],[1,20,1],[2,20],[1,19,1],[2,19],[1,18,1],[2,18],[3,24],[3,23],[3,22],[3,21],[3,20],[3,19],[3,18],[2,17],[3,17],[3,16],[3,15],[3,14]];
+// steekt er ergens tekst uit zijn vak, of staat een antwoord op drie regels?
+const uitgelopen=()=>{for(const e of app.querySelectorAll('.optie>*,.knop,.grotebal,.plaat>span,.regel,h1,.hulp,.koppel>*,.vakken,.inhoud,.zak'))if(e.scrollWidth>e.clientWidth+1&&e.clientWidth)return true;for(const e of app.querySelectorAll('.optie>span,.plaat>span'))if(e.getBoundingClientRect().height>2.5*parseFloat(getComputedStyle(e).lineHeight))return true;return app.scrollWidth>app.clientWidth+1};
 function pas(opnieuw){const v=window.visualViewport,H=v?v.height*(v.scale||1):innerHeight,R=document.documentElement;
  if(breed!==innerWidth){breed=innerWidth;hoogst=0}hoogst=Math.max(hoogst,H,innerHeight);
  const typt=document.activeElement?.matches?.('input.veld')&&H<hoogst-130;app.classList.toggle('toetsen',!!typt);
- app.style.minHeight='0';const sb=st?.fase==='open'&&!typt?$('#status'):null,leeg=sb?.hidden;if(leeg){sb.hidden=false;sb.textContent='\u00a0'}const past=()=>app.getBoundingClientRect().height<=Math.floor(H);
- const S=[[0,20],[1,20],[1,20,1],[1,19,1],[1,18,1],[2,20],[2,19],[2,18],[2,17],[3,18],[3,17],[3,16],[3,15],[3,14]];let i=opnieuw?0:+(app.dataset.stap||0);
- for(;i<S.length;i++){app.dataset.dicht=S[i][0];app.toggleAttribute('data-krap',!!S[i][2]);app.style.setProperty('--r','0rem');R.style.fontSize=S[i][1]+'px';regels();if(past())break}
+ app.style.minHeight='0';const sb=st?.fase==='open'&&!typt&&st.soort!=='zak'?$('#status'):null,leeg=sb?.hidden;if(leeg){sb.hidden=false;sb.textContent='\u00a0'}const past=()=>app.getBoundingClientRect().height<=Math.floor(H)&&!((+R.style.fontSize.slice(0,-2)||20)>16&&uitgelopen());
+ let i=opnieuw?0:+(app.dataset.stap||0);
+ const twee=innerWidth<760&&!!app.querySelector('.koppels'),top=typt?26:app.querySelector('.zak')?21:app.querySelector('.uurwerk,.kaartje,.vlag:not(.klein)')?23:26;for(;i<S.length;i++){if(S[i][1]>top||twee&&S[i][0]<3)continue;app.dataset.dicht=S[i][0];app.toggleAttribute('data-krap',!!S[i][2]);app.style.setProperty('--groei','0rem');app.style.setProperty('--kx','0vh');R.style.fontSize=S[i][1]+'px';regels();if(past())break}
  // is er nog plaats over, dan groeien de vakken tot het scherm mooi gevuld is
- if(i<S.length&&S[i][0]&&!typt)for(const g of[1,.8,.6,.45,.3,.15,0]){app.style.setProperty('--r',g+'rem');if(past())break}
+ if(i<S.length&&S[i][0]&&!typt)for(const g of[1,.8,.6,.45,.3,.15,0]){app.style.setProperty('--groei',g+'rem');if(past())break}
+ // tekeningen, klok en zakken krijgen de rest
+ if(i<S.length&&!typt&&app.querySelector('.zak,.uurwerk,.kaartje,.vlag:not(.klein),.tegels'))for(const g of[22,19,16,13,10,8,6,4,2,0]){app.style.setProperty('--kx',g+'vh');if(past())break}
  if(leeg){sb.hidden=true;sb.textContent=''}app.dataset.stap=Math.min(i,S.length-1);const ok=i<S.length;app.style.minHeight=typt?'0':'';$('#meer').hidden=ok||typt;if(ok&&scrollY)scrollTo(0,0);meer()}
 function meer(){const m=$('#meer');if(!m.hidden&&scrollY+innerHeight>=document.documentElement.scrollHeight-24)m.style.opacity=0;else m.style.opacity=1}
 addEventListener('scroll',meer,{passive:true});addEventListener('resize',()=>pas(true));window.visualViewport?.addEventListener('resize',()=>pas(true));document.fonts?.ready.then(()=>pas(true));addEventListener('focusout',()=>setTimeout(()=>pas(true),250));
@@ -102,10 +108,10 @@ function vraagKlok(){let uur=parseInt(concept)||12,hoek=uur%12*30;const uit=h('o
  w.addEventListener('pointerdown',e=>{sleep=true;try{w.setPointerCapture(e.pointerId)}catch{}van(e)});w.addEventListener('pointermove',e=>{if(sleep)van(e)});for(const n of['pointerup','pointercancel'])w.addEventListener(n,()=>{sleep=false});
  return h('div',{class:'groep'},h('p',{class:'hulp'},'Draai de rode wijzer naar het juiste uur.'),w,h('div',{class:'draai'},h('button',{type:'button',class:'stap','aria-label':'Eén uur vroeger',onclick:()=>zet(uur-1)},'−'),uit,h('button',{type:'button',class:'stap','aria-label':'Eén uur later',onclick:()=>zet(uur+1)},'+')))}
 // ---- in de juiste zak: één voor één, enkel het nieuwe kaartje beweegt
-function vraagZak(){const li=st.extra.links,[A,B]=st.opties,hulp=h('p',{class:'hulp'}),kaartje=h('span',{}),vak=[h('div',{class:'inhoud'}),h('div',{class:'inhoud'})],terug=h('button',{class:'knop stil',type:'button',onclick:()=>{const L=delen(concept);L.pop();concept=L.join(' + ');bewaar(concept,false);maak();status()}},'Laatste terugnemen');
+function vraagZak(){const li=st.extra.links,[A,B]=st.opties,tel=h('small',{}),kaartje=h('span',{}),strook=h('div',{class:'optie dier','aria-live':'polite'},tel,kaartje),vak=[0,1].map(()=>h('div',{class:'inhoud',style:`--rijen:${Math.ceil(li.length/2)}`})),terug=h('button',{class:'knop stil',type:'button',onclick:()=>{const L=delen(concept);L.pop();concept=L.join(' + ');bewaar(concept,false);maak();status()}},'Laatste terugnemen');
  const zak=(o,i)=>h('button',{type:'button',class:'zak','aria-label':'In de zak: '+o,onclick:()=>{const n=delen(concept).length;if(n>=li.length)return;concept=[...delen(concept),li[n]+' = '+o].join(' + ');navigator.vibrate?.(30);bewaar(concept,n+1===li.length);maak(li[n]);status()}},h('img',{src:`img/p_zak_${i}.webp`,alt:'',width:300,height:338}),o);
- function maak(nieuw){const L=delen(concept).map(x=>x.split(' = ')),n=L.length;kaartje.textContent=n<li.length?li[n]:'Alles zit in een zak!';hulp.textContent=n<li.length?`${n+1} van ${li.length}: in welke zak hoort dit?`:'Klaar!';[A,B].forEach((o,i)=>vak[i].replaceChildren(...L.filter(x=>x[1]===o).map(x=>h('span',{class:x[0]===nieuw?'nieuw':null},x[0]))));terug.disabled=!n}
- maak();return h('div',{class:'groep'},hulp,h('div',{class:'optie dier','aria-live':'polite'},kaartje),h('div',{class:'zakken'},zak(A,'groen'),zak(B,'rood'),...vak),terug)}
+ function maak(nieuw){const L=delen(concept).map(x=>x.split(' = ')),n=L.length;kaartje.textContent=li[n]||'';tel.textContent=`${n+1}/${li.length}`;strook.hidden=n>=li.length;[A,B].forEach((o,i)=>vak[i].replaceChildren(...L.filter(x=>x[1]===o).map(x=>h('span',{class:x[0]===nieuw?'nieuw':null},x[0]))));terug.disabled=!n}
+ maak();return h('div',{class:'groep zakgroep'},strook,h('div',{class:'zakken'},zak(A,'groen'),zak(B,'rood'),...vak),terug)}
 // ---- letters leggen
 function vraagLetters(){const S=st.extra.letters,L=[];for(const c of concept){const i=S.findIndex((x,j)=>x===c&&!L.includes(j));if(i>=0)L.push(i)}
  const uit=h('div',{class:'groep'}),zet=()=>{concept=L.map(i=>S[i]).join('');navigator.vibrate?.(30);bewaar(concept,L.length===S.length);maak();status()};
@@ -219,8 +225,8 @@ function oefenKijk(){const a=concept.trim(),o=OEF[oefen],S=SEP[o.soort];let f=0;
  Object.assign(st,{fase:'antwoord',mijn:a,punt,juist:f===1,dichtbij:f>0&&f<1});teken()}
 // in de quiz staan de hints op het grote scherm; hier tonen we ze zelf
 function oefenHints(){const d=h('div',{class:'groep hints'}),maak=()=>d.replaceChildren(h('p',{class:'hulp'},'In de quiz staan de hints op het grote scherm.'),...st.hints.slice(0,st.hint+1).map((t,i)=>h('div',{class:'hintje'},`${i+1}. ${t}`)),st.hint<st.hints.length-1?h('button',{class:'knop stil',type:'button',onclick:()=>{st.hint++;maak();trap()}},'Toon nog een hint'):'');maak();return d}
-function oefenVoet(){return h('footer',{class:'voet',id:'oefvoet'},...oefenInhoud())}
-function oefenInhoud(){const klaar=st.fase==='antwoord';return[klaar?h('button',{class:'knop',onclick:()=>oefening(oefen+1)},oefen+1<OEF.length?'Volgende oefening':'Klaar met oefenen'):h('button',{class:'knop',style:st.klaar?'':'visibility:hidden',onclick:oefenKijk},'Was het juist?'),klaar&&oefen+1===OEF.length?'':h('button',{class:'knop stil',onclick:()=>oefening(99)},'Stop met oefenen')]}
+function oefenVoet(){return h('footer',{class:'voet duo',id:'oefvoet'},...oefenInhoud())}
+function oefenInhoud(){const klaar=st.fase==='antwoord',laatste=klaar&&oefen+1===OEF.length;return[laatste?'':h('button',{class:'knop stil',onclick:()=>oefening(99)},'Stoppen'),klaar?h('button',{class:'knop'+(laatste?' breed':''),onclick:()=>oefening(oefen+1)},laatste?'Klaar met oefenen':'Volgende'):h('button',{class:'knop',disabled:!st.klaar,onclick:oefenKijk},'Was het juist?')]}
 function oefenKnop(){$('#oefvoet')?.replaceChildren(...oefenInhoud())}
 // ---- blijft het scherm niet aan, dan vragen we één tik (nodig op iPhone na herladen). Pas weg als het gelukt is.
 let slaapt=0,rust=0;
