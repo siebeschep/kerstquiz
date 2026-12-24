@@ -1,5 +1,5 @@
 <!doctype html><html lang="nl-BE"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Kerstquiz 2026</title>
-<meta name="robots" content="noindex"><meta name="theme-color" content="#101D40"><link rel="icon" href="img/icoon.png"><link rel="apple-touch-icon" href="img/icoon.png"><link rel="preload" href="img/letter.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="stijl.css?v=28">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#101D40"><link rel="icon" href="img/icoon.png"><link rel="apple-touch-icon" href="img/icoon.png"><link rel="preload" href="img/letter.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="stijl.css?v=29">
 <style>
 #app{position:relative;z-index:1;min-height:100dvh;max-width:36rem;margin:auto;display:flex;flex-direction:column;padding:max(.6rem,env(safe-area-inset-top)) 1rem max(1rem,env(safe-area-inset-bottom))}
 .kop{display:flex;align-items:center;gap:.6rem;min-height:3rem;font-size:.95rem}
@@ -11,6 +11,10 @@
 main{flex:1;display:flex;flex-direction:column;gap:1rem;padding-top:.6rem}
 main.midden{justify-content:center;text-align:center;align-items:center}
 h1{font-weight:400;font-size:min(1.6rem,7.3vw);hyphens:auto;line-height:1.22;text-wrap:balance;text-shadow:0 2px 10px #0009}
+/* schermen zonder vraag: het blok staat precies in het midden, ook met naam bovenaan en met de rand van een iPhone */
+.kop:empty{display:none}#app:has(>main.midden){--r:max(1rem,env(safe-area-inset-top),env(safe-area-inset-bottom));padding-top:var(--r);padding-bottom:var(--r)}
+#app:has(>main.midden)>main{padding-top:0}#naam{text-align:center}
+@media(min-height:600px){#app:not([data-dicht="2"]):not([data-dicht="3"])>.kop:not(:empty)+main.midden{padding-bottom:3rem}}
 main.midden h1{font-size:2.1rem}
 p{font-size:1.15rem;text-wrap:pretty;text-shadow:0 2px 8px #000a}
 .groep{display:grid;gap:.75rem}
@@ -95,4 +99,4 @@ form{display:grid;gap:1rem;width:100%}label{font-size:1.25rem}
 @media(min-width:760px){.platen{grid-template-columns:repeat(4,1fr)}.groep.vier,.groep.zes{grid-template-columns:1fr 1fr}#app{max-width:46rem}h1{font-size:1.9rem}.ballen{max-width:30rem}}
 @media(max-height:620px) and (min-width:600px){.ballen{max-width:22rem}.lampjes{display:none}}
 </style></head><body><div class="achter" id="achter"></div><div id="app"></div><button id="wek" type="button" hidden></button><div id="meer" aria-hidden="true" hidden>↓ Schuif naar beneden</div><div id="net" role="status" hidden>Even geen internet. We proberen het vanzelf opnieuw.</div>
-<noscript>Zet JavaScript aan om mee te spelen.</noscript><script src="config.js?v=28"></script><script src="gedeeld.js?v=28"></script><script src="speler.js?v=28"></script></body></html>
+<noscript>Zet JavaScript aan om mee te spelen.</noscript><script src="config.js?v=29"></script><script src="gedeeld.js?v=29"></script><script src="speler.js?v=29"></script></body></html>
