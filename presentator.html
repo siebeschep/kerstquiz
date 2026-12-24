@@ -1,5 +1,5 @@
 <!doctype html><html lang="nl-BE"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Presentator · Kerstquiz 2026</title>
-<meta name="robots" content="noindex"><meta name="theme-color" content="#101D40"><link rel="icon" href="img/icoon.png"><link rel="apple-touch-icon" href="img/icoon.png"><link rel="stylesheet" href="stijl.css?v=12">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#101D40"><link rel="icon" href="img/icoon.png"><link rel="apple-touch-icon" href="img/icoon.png"><link rel="stylesheet" href="stijl.css?v=13">
 <style>
 :root{font-size:17px}
 body{background-image:none}
@@ -7,7 +7,7 @@ body{background-image:none}
 #app{position:relative;z-index:1;min-height:100dvh}
 .inlog{max-width:26rem;margin:auto;padding:16vh 1.2rem;display:grid;gap:1rem}
 h1{font-weight:400;font-size:1.7rem}h2{font-weight:400;font-size:1.15rem;margin-bottom:.6rem}
-.raster{display:grid;gap:1rem;padding:max(.8rem,env(safe-area-inset-top)) 1rem 11.5rem}
+.raster{display:grid;gap:1rem;padding:max(.8rem,env(safe-area-inset-top)) 1rem 17rem}
 .vak{background:#14234fcc;border-radius:1.1rem;padding:1rem;min-width:0}
 .klein{font-size:.88rem;color:#CBD6F2}
 .rij{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}.rek{flex:1;min-width:0}.nuhoofd .rek{min-width:11rem}
@@ -27,6 +27,10 @@ h1{font-weight:400;font-size:1.7rem}h2{font-weight:400;font-size:1.15rem;margin-
 .chips{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.5rem}
 .chip{border-radius:2rem;padding:.35rem .9rem;min-height:2.6rem;background:#ffffff1f;box-shadow:inset 0 0 0 1.5px #ffffff66;font-size:.98rem}
 .balk{position:fixed;z-index:4;left:0;right:0;bottom:0;background:#0b1535f5;padding:.7rem 1rem calc(.5rem + env(safe-area-inset-bottom));box-shadow:0 -6px 20px #0006}
+.teller{display:flex;align-items:center;gap:.9rem;background:#1c2f63;border-radius:.9rem;padding:.55rem .9rem;margin-bottom:.6rem}.teller[hidden]{display:none}.teller.vol{background:var(--groen)}
+.tgetal{font-size:1.15rem;white-space:nowrap;font-variant-numeric:tabular-nums}.tgetal b{font-weight:400;font-size:2rem;color:var(--goud)}.vol .tgetal b{color:#fff}
+.blokjes{display:flex;gap:.25rem}.blokjes i{flex:1;height:.6rem;border-radius:1rem;background:#ffffff2e}.blokjes .j{background:#5fdc83}.blokjes .t{background:var(--goud)}.vol .blokjes .j{background:#fff}
+.twie{font-size:.92rem;margin-top:.3rem;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .balk .knop{font-size:1.25rem;min-height:3.3rem}
 .neven{display:flex;gap:.5rem;margin-bottom:.55rem}.neven button{min-height:2.5rem;padding:.2rem .9rem;border-radius:.7rem;background:#ffffff1c;font-size:.92rem}
 .tabs{display:flex;gap:.3rem;margin-top:.5rem}.tabs button{flex:1;min-height:2.7rem;border-radius:.7rem;font-size:.95rem;color:#CBD6F2}.tabs button[aria-pressed=true]{background:#ffffff26;color:#fff}
@@ -40,7 +44,7 @@ details{border-bottom:1px solid #ffffff1f}summary{padding:.7rem .2rem;cursor:poi
 dialog{border:0;border-radius:1.1rem;background:#14234f;color:#fff;padding:1.2rem;width:min(26rem,92vw);margin:auto;box-shadow:0 20px 60px #000a}dialog::backdrop{background:#060b1ecc}dialog form{display:grid;gap:.8rem}
 #net{position:fixed;top:0;left:0;right:0;z-index:9;background:#7a4a00;text-align:center;padding:.5rem}#net[hidden]{display:none}
 @media(max-width:999px){.vak:not(.actief){display:none}}
-@media(min-width:1000px){.raster{grid-template-columns:19rem minmax(0,1fr) 21rem;align-items:start;padding-bottom:9rem}.tabs{display:none}.zij{max-height:calc(100vh - 10rem);overflow:auto}.balk{display:grid;grid-template-columns:auto minmax(20rem,34rem);justify-content:center;gap:1rem;align-items:center}.neven{margin:0}.rechts{display:grid;gap:1rem;min-width:0}.vraag{font-size:1.7rem}}
+@media(min-width:1000px){.raster{grid-template-columns:19rem minmax(0,1fr) 21rem;align-items:start;padding-bottom:13rem}.teller{grid-column:1/-1;width:min(100%,46rem);margin:0 auto}.tabs{display:none}.zij{max-height:calc(100vh - 14rem);overflow:auto}.balk{display:grid;grid-template-columns:auto minmax(20rem,34rem);justify-content:center;gap:1rem;align-items:center}.neven{margin:0}.rechts{display:grid;gap:1rem;min-width:0}.vraag{font-size:1.7rem}}
 @media(max-width:999px){.rechts,.links{display:contents}}
 </style></head><body><div class="achter" id="achter"></div><div id="net" role="status" hidden>Geen verbinding, ik blijf proberen…</div><div id="app"></div><dialog id="dlg"></dialog>
-<script src="config.js?v=12"></script><script src="gedeeld.js?v=12"></script><script src="presentator.js?v=12"></script></body></html>
+<script src="config.js?v=13"></script><script src="gedeeld.js?v=13"></script><script src="presentator.js?v=13"></script></body></html>

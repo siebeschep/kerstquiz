@@ -21,16 +21,16 @@ let druk=false;addEventListener('pointerdown',()=>{druk=true});for(const e of['p
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&V)haal()});
 
 let el;
-function bouw(){el={nu:h('section',{class:'vak'}),stand:h('section',{class:'vak zij'}),spelers:h('section',{class:'vak zij'}),vragen:h('section',{class:'vak zij'}),neven:h('div',{class:'neven'}),hoofd:h('button',{class:'knop',onclick:()=>{const i=waar();naar(S[i+1])}}),tabs:h('nav',{class:'tabs'})};
- vorig={};app.replaceChildren(h('div',{class:'raster'},h('div',{class:'links'},el.vragen),el.nu,h('div',{class:'rechts'},el.stand,el.spelers)),h('div',{class:'balk'},el.neven,h('div',{},el.hoofd,el.tabs)))}
+function bouw(){el={nu:h('section',{class:'vak'}),stand:h('section',{class:'vak zij'}),spelers:h('section',{class:'vak zij'}),vragen:h('section',{class:'vak zij'}),neven:h('div',{class:'neven'}),hoofd:h('button',{class:'knop',onclick:()=>{const i=waar();naar(S[i+1])}}),tabs:h('nav',{class:'tabs'}),teller:h('div',{class:'teller',role:'status'})};
+ vorig={};app.replaceChildren(h('div',{class:'raster'},h('div',{class:'links'},el.vragen),el.nu,h('div',{class:'rechts'},el.stand,el.spelers)),h('div',{class:'balk'},el.teller,el.neven,h('div',{},el.hoofd,el.tabs)))}
 // enkel hertekenen wat echt veranderd is, zodat knoppen niet onder je vinger verspringen
 function deel(naam,data,maak){const s=JSON.stringify(data);if(vorig[naam]===s)return;vorig[naam]=s;const y=el[naam].scrollTop;el[naam].replaceChildren(...[maak()].flat(9).filter(x=>x!=null&&x!==false));el[naam].scrollTop=y}
 function teken(){if(!st||!V||!el||druk)return;const i=waar(),q=V[(st.kijk||0)-1],live=st.kijk===st.nr;
  $('#achter').style.backgroundImage=`url(img/${st.nr?'bg'+V[st.nr-1].ronde:'dorp'}.webp?v=3)`;
  for(const t of['nu','stand','spelers','vragen'])el[t].classList.toggle('actief',tab===t);
  const n=S[i+1];el.hoofd.disabled=rem||!n;const online=st.spelers.length;
- const klaar=live&&st.fase==='open'?` (${st.antwoorden.length} van ${online})`:'';
- const ht=n?n.t+klaar+(n.d?` · dia ${n.d}`:''):'Klaar!';if(el.hoofd.textContent!==ht)el.hoofd.textContent=ht;
+ const bezig=live&&st.nr>0&&['open','dicht'].includes(st.fase)&&online>0;el.teller.hidden=!bezig;if(bezig)deel('teller',[st.fase,st.spelers.map(s=>s.id+s.naam),st.antwoorden.map(a=>a.speler+a.klaar)],teller);
+ const ht=n?n.t+(n.d?` · dia ${n.d}`:''):'Klaar!';if(el.hoofd.textContent!==ht)el.hoofd.textContent=ht;
  deel('neven',[st.fase,st.nr,rem],()=>[i>0?h('button',{onclick:()=>naar(S[i-1])},'← Stap terug'):null,(st.fase==='open'&&st.rest!=null)||st.fase==='dicht'?h('button',{onclick:()=>doe('langer')},'+30 seconden'):null]);
  deel('tabs',[tab],()=>[['nu','Vraag'],['stand','Stand'],['spelers','Spelers'],['vragen','Vragen']].map(([k,t])=>h('button',{'aria-pressed':String(tab===k),onclick:()=>{tab=k;teken();scrollTo(0,0)}},t)));
  deel('nu',[st.fase,st.nr,st.kijk,st.antwoorden,st.fase==='lobby'?st.spelers.map(s=>s.naam):st.spelers.map(s=>s.id+s.naam+s.gsm)],()=>nu(q,live));
@@ -39,6 +39,11 @@ function teken(){if(!st||!V||!el||druk)return;const i=waar(),q=V[(st.kijk||0)-1]
  deel('spelers',st.spelers.map(s=>[s.id,s.naam,s.gsm,s.online]).sort((a,b)=>a[1].localeCompare(b[1])),spelers);
  deel('vragen',[st.nr,st.kijk],vragen)}
 
+// hoeveel spelers hebben verstuurd, en op wie is het nog wachten?
+function teller(){const m=new Map(st.antwoorden.map(a=>[a.speler,a.klaar])),L=[...st.spelers].sort((a,b)=>a.naam.localeCompare(b.naam)),open=st.fase==='open',binnen=L.filter(s=>open?m.get(s.id):m.has(s.id)),typt=L.filter(s=>open&&m.get(s.id)===false),niets=L.filter(s=>!m.has(s.id)),alles=binnen.length===L.length;
+ el.teller.classList.toggle('vol',alles);
+ return[h('div',{class:'tgetal'},h('b',{},binnen.length),` van ${L.length}`),h('div',{class:'rek'},h('div',{class:'blokjes','aria-hidden':'true'},[...binnen.map(()=>h('i',{class:'j'})),...typt.map(()=>h('i',{class:'t'})),...niets.map(()=>h('i'))]),
+  h('div',{class:'twie'},alles?(open?'Iedereen heeft geantwoord. Je mag sluiten!':'Iedereen heeft geantwoord.'):[niets.length?(open?'Wachten op ':'Geen antwoord: ')+niets.map(s=>s.naam).join(', '):'',niets.length&&typt.length?' · ':'',typt.length?'Typt nog: '+typt.map(s=>s.naam).join(', '):'']))]}
 function nu(q,live){
  if(st.fase==='lobby'&&!kijk)return[h('h1',{},'Iedereen meedoen'),h('p',{class:'klein',style:'margin:.3rem 0 .6rem'},'Laat de QR-code op je dia zien. Wie zijn naam heeft ingevuld, verschijnt hier.'),h('p',{style:'font-size:1.2rem'},st.spelers.length===1?'1 speler':st.spelers.length+' spelers'),h('div',{class:'chips'},[...st.spelers].sort((a,b)=>a.naam.localeCompare(b.naam)).map(s=>h('span',{class:'chip'},s.naam)))];
  if(!q)return h('p',{},'Kies een vraag.');
@@ -48,7 +53,7 @@ function nu(q,live){
  if(live&&['ronde','pauze','einde','uitslag'].includes(st.fase)){uit.push(['einde','uitslag'].includes(st.fase)?h('div',{class:'lijst'},h('a',{class:'knop stil',style:'text-align:center;text-decoration:none',href:'uitslag.html?deel=2',target:'_blank'},'Open de uitslag')):null,h('p',{class:'vraag'},{ronde:'De spelers zien nu de titel van deze ronde.',pauze:'Pauze! De spelers zien dat ze even mogen wachten.',einde:'De spelers zien dat de quiz gedaan is. Open de uitslag via dia 107 of met de knop hierboven.',uitslag:'Iedereen ziet nu zijn eigen plaats en punten.'}[st.fase]));return uit.filter(Boolean)}
  uit.push(h('p',{class:'vraag'},q.vraag),h('div',{class:'antw'},q.antwoord,q.uitleg?h('span',{style:'font-size:1rem'},'  ('+q.uitleg+')'):null));
  const naam=Object.fromEntries(st.spelers.map(s=>[s.id,s.naam])),A=st.antwoorden,rest=st.spelers.filter(s=>!A.some(a=>a.speler===s.id));
- uit.push(h('h2',{style:'margin-top:1.1rem'},`${A.length} van ${st.spelers.length} antwoorden`));
+ uit.push(h('h2',{style:'margin-top:1.1rem'},'Antwoorden'));
  const kies=(nu,opties,zet)=>h('div',{class:'keus',role:'group'},opties.map(([t,w,c,l])=>h('button',{class:c,'aria-label':l,title:l,'aria-pressed':String(nu===w),onclick:()=>zet(w)},t)));
  const wie=(q,a)=>h('button',{class:'wie','aria-label':`Antwoord van ${naam[a.speler]} aanpassen`,onclick:()=>invullen(q,{id:a.speler,naam:naam[a.speler]},a.tekst)},naam[a.speler]+(a.klaar?'':' (nog niet verstuurd)'),h('span',{'aria-hidden':'true'},'✎'));
  if(A.length)uit.push(h('p',{class:'klein',style:'margin:-.2rem 0 .6rem'},'Tik op een naam om dat antwoord aan te passen.'));
