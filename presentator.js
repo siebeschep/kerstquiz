@@ -11,7 +11,7 @@ function melding(t){venster(h('p',{style:'margin-bottom:1rem'},t),h('button',{cl
 function vraagTekst(titel,waarde,knop,cb,extra){const i=h('input',{class:'veld',value:waarde||'',maxlength:80,'aria-label':titel,autocomplete:'off'});venster(h('form',{onsubmit:async e=>{e.preventDefault();dlg.close();cb(i.value.trim())}},h('h2',{},titel),extra||null,i,h('button',{class:'knop'},knop),h('button',{class:'knop stil',type:'button',onclick:()=>dlg.close()},'Annuleren')));i.focus()}
 function zeker(t,knop,cb){venster(h('h2',{},t),h('div',{class:'lijst'},h('button',{class:'knop',style:'background:var(--rood);box-shadow:none',onclick:()=>{dlg.close();cb()}},knop),h('button',{class:'knop stil',onclick:()=>dlg.close()},'Annuleren')))}
 
-function login(m){clearTimeout(lus);const i=h('input',{class:'veld',id:'code',autocomplete:'off',autocapitalize:'none',spellcheck:'false'});$('#achter').style.backgroundImage='url(img/dorp.webp)';
+function login(m){clearTimeout(lus);const i=h('input',{class:'veld',id:'code',autocomplete:'off',autocapitalize:'none',spellcheck:'false'});$('#achter').style.backgroundImage='url(img/dorp.webp?v=2)';
  app.replaceChildren(h('form',{class:'inlog',onsubmit:async e=>{e.preventDefault();code=i.value.trim();begin()}},h('h1',{},'Presentator'),h('label',{for:'code'},'Geef je code in'),i,m?h('p',{role:'alert',style:'color:#FFB3A6'},m):null,h('button',{class:'knop'},'Openen')))}
 async function begin(){if(!code){login();return}try{const r=await rpc('kq_vragen',{p_code:code});if(r.fout){code=null;bewaard.zet('kq_code',null);login('Die code klopt niet.');return}V=r;bewaard.zet('kq_code',code);stappen();bouw();haal()}catch{login('Geen verbinding. Probeer opnieuw.')}}
 const haal=enkel(async function(){clearTimeout(lus);const gevraagd=kijk;try{const r=await rpc('kq_beheer',{p_code:code,p_nr:kijk});if(r.fout){login('Geef je code opnieuw in.');return}fouten=0;$('#net').hidden=true;if(gevraagd===kijk){st=r;st.op=performance.now();if(kijk===st.nr)kijk=null;teken()}}catch{if(++fouten>=2)$('#net').hidden=false}clearTimeout(lus);lus=setTimeout(haal,document.hidden?6000:1000)});
@@ -26,7 +26,7 @@ function bouw(){el={nu:h('section',{class:'vak'}),stand:h('section',{class:'vak 
 // enkel hertekenen wat echt veranderd is, zodat knoppen niet onder je vinger verspringen
 function deel(naam,data,maak){const s=JSON.stringify(data);if(vorig[naam]===s)return;vorig[naam]=s;const y=el[naam].scrollTop;el[naam].replaceChildren(...[maak()].flat(9).filter(x=>x!=null&&x!==false));el[naam].scrollTop=y}
 function teken(){if(!st||!V||!el||druk)return;const i=waar(),q=V[(st.kijk||0)-1],live=st.kijk===st.nr;
- $('#achter').style.backgroundImage=`url(img/${st.nr?'bg'+V[st.nr-1].ronde:'dorp'}.webp)`;
+ $('#achter').style.backgroundImage=`url(img/${st.nr?'bg'+V[st.nr-1].ronde:'dorp'}.webp?v=2)`;
  for(const t of['nu','stand','spelers','vragen'])el[t].classList.toggle('actief',tab===t);
  const n=S[i+1];el.hoofd.disabled=rem||!n;const online=st.spelers.length;
  const klaar=live&&st.fase==='open'?` (${st.antwoorden.length} van ${online})`:'';
