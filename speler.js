@@ -12,6 +12,9 @@ function lampjes(){const K=['geel','rood','groen','blauw','rood'],n=st.ronde-1,v
  return h('div',{class:'lampjes '+vorm,style:`--snoer:${snoer};--zak:${(((HOOG[vorm]||.625)-.5)*5.9).toFixed(2)}rem`,role:'img','aria-label':`Vraag ${st.k} van 5`},[1,2,3,4,5].map(i=>{const k=i<=st.k?K[(i-1+n)%5]:'uit';return h('span',{class:(i===st.k?'nu ':'')+k,style:`background-image:url(img/${vorm}_${k}.webp?v=2)`},i)}))}
 function toon(midden,...k){if(st&&st.ronde){const z=i=>i?i:'';app.style.setProperty('--strook',`url(img/strook${z((st.ronde+st.k)%4)}.webp)`);app.style.setProperty('--kaart',`url(img/kaart${z((st.ronde*2+st.k)%4)}.webp)`)}
  app.replaceChildren(st?kop():h('header',{class:'kop'}),...(st&&['open','dicht','antwoord'].includes(st.fase)?[lampjes()]:[]),h('main',{class:'binnen'+(midden?' midden':'')},...k),oefen!=null?oefenVoet():'');scrollTo(0,0);pas(true)}
+// past een antwoord net niet op één regel, dan iets kleinere letters; anders twee nette regels binnen het vak
+function regels(){for(const e of app.querySelectorAll('.optie>span,.plaat>span')){e.style.fontSize='';const lijn=()=>e.getBoundingClientRect().height>1.7*parseFloat(getComputedStyle(e).lineHeight);if(!lijn())continue;
+  let z=0;for(const f of['.94em','.88em','.83em']){e.style.fontSize=f;if(!lijn()){z=1;break}}if(!z)e.style.fontSize='.94em'}}
 // ---- alles op één scherm: eerst versiering en ruimte kleiner, dan pas de tekst. Lukt het echt niet, dan wijst een pijl naar beneden.
 let hoogst=0,breed=0;
 function pas(opnieuw){const v=window.visualViewport,H=v?v.height*(v.scale||1):innerHeight,R=document.documentElement;
@@ -19,7 +22,7 @@ function pas(opnieuw){const v=window.visualViewport,H=v?v.height*(v.scale||1):in
  const typt=document.activeElement?.matches?.('input.veld')&&H<hoogst-130;app.classList.toggle('toetsen',!!typt);
  app.style.minHeight='0';const past=()=>app.getBoundingClientRect().height<=Math.floor(H);
  const S=[[0,20],[1,20],[1,19],[2,20],[2,19],[2,18],[2,17],[3,18],[3,17],[3,16],[3,15],[3,14]];let i=opnieuw?0:+(app.dataset.stap||0);
- for(;i<S.length;i++){app.dataset.dicht=S[i][0];R.style.fontSize=S[i][1]+'px';if(past())break}
+ for(;i<S.length;i++){app.dataset.dicht=S[i][0];R.style.fontSize=S[i][1]+'px';regels();if(past())break}
  app.dataset.stap=Math.min(i,S.length-1);const ok=i<S.length;app.style.minHeight=typt?'0':'';$('#meer').hidden=ok||typt;if(ok&&scrollY)scrollTo(0,0);meer()}
 function meer(){const m=$('#meer');if(!m.hidden&&scrollY+innerHeight>=document.documentElement.scrollHeight-24)m.style.opacity=0;else m.style.opacity=1}
 addEventListener('scroll',meer,{passive:true});addEventListener('resize',()=>pas(true));window.visualViewport?.addEventListener('resize',()=>pas(true));document.fonts?.ready.then(()=>pas(true));addEventListener('focusout',()=>setTimeout(()=>pas(true),250));
@@ -94,7 +97,7 @@ function vraagKeuze(){const o=st.opties,s=st.soort,g=s==='waar',b=s==='beeld',V=
  const doos=h('div',{class:(g?'ballen v'+V:b?'platen':'groep vier')+(concept?' andere':''),role:'group','aria-label':'Antwoorden'},o.map((t,i)=>{
   const at={type:'button','aria-pressed':String(concept===t),disabled:vastgezet(),onclick:()=>{if(vastgezet())return;concept=t;if(st.snel){bewerk=false;[...doos.children].forEach(b=>b.disabled=true)}doos.classList.add('andere');[...doos.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));navigator.vibrate?.(30);bewaar(t,true);status()}};
   if(b)return h('button',{class:'plaat',...at},h('i',{class:i===3?'donker':'',style:`background-image:url(img/${BAL[i]}.webp)`},'ABCD'[i]),h('img',{src:`img/${st.extra.beelden[i]}.webp`,alt:''}),h('span',{},t));
-  return g?h('button',{class:'grotebal',style:`background-image:url(img/${V==='bal'?(i?'effen0':'effen3'):`groot_${V}_${i?'rood':'groen'}`}.webp)`,...at},t):h('button',{class:'optie',...at},h('i',{class:i===3?'donker':'',style:`background-image:url(img/${BAL[i]}.webp)`},'ABCD'[i]),h('span',{},t))}));
+  return g?h('button',{class:'grotebal'+(t.length>6?' lang':''),style:`background-image:url(img/${V==='bal'?(i?'effen0':'effen3'):`groot_${V}_${i?'rood':'groen'}`}.webp)`,...at},t):h('button',{class:'optie',...at},h('i',{class:i===3?'donker':'',style:`background-image:url(img/${BAL[i]}.webp)`},'ABCD'[i]),h('span',{},t))}));
  return doos}
 // meerdere antwoorden aanduiden, of alles in de juiste volgorde aantikken
 function vraagMeer(){const o=st.opties,vlg=st.soort==='volgorde',max=vlg?o.length:st.extra.aantal,uit=h('div',{class:'groep'});
