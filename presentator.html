@@ -1,0 +1,46 @@
+<!doctype html><html lang="nl-BE"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Presentator · Kerstquiz 2026</title>
+<meta name="robots" content="noindex"><meta name="theme-color" content="#101D40"><link rel="icon" href="img/icoon.png"><link rel="apple-touch-icon" href="img/icoon.png"><link rel="stylesheet" href="stijl.css">
+<style>
+:root{font-size:17px}
+body{background-image:none}
+.achter{background-position:center bottom}.achter::after{background:#0b1535d9}
+#app{position:relative;z-index:1;min-height:100dvh}
+.inlog{max-width:26rem;margin:auto;padding:16vh 1.2rem;display:grid;gap:1rem}
+h1{font-weight:400;font-size:1.7rem}h2{font-weight:400;font-size:1.15rem;margin-bottom:.6rem}
+.raster{display:grid;gap:1rem;padding:max(.8rem,env(safe-area-inset-top)) 1rem 11.5rem}
+.vak{background:#14234fcc;border-radius:1.1rem;padding:1rem;min-width:0}
+.klein{font-size:.88rem;color:#CBD6F2}
+.rij{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}.rek{flex:1;min-width:0}.nuhoofd .rek{min-width:11rem}
+.nuhoofd img{width:3.2rem;height:3.2rem}
+.vraag{font-size:1.4rem;margin:.6rem 0;text-wrap:balance}
+.antw{background:var(--papier);color:var(--inkt);border-radius:.7rem;padding:.6rem .9rem;font-size:1.25rem}
+.fase{border-radius:2rem;padding:.25rem .8rem;background:#ffffff26;font-size:.9rem}.fase.open{background:var(--groen)}.fase.dicht{background:#8a5400}
+.kijk{background:var(--goud);color:var(--inkt);border-radius:.8rem;padding:.7rem .9rem;margin-bottom:.8rem}
+.kijk button{text-decoration:underline;padding:.5rem .3rem;min-height:2.6rem}
+.lijst{display:grid;gap:.5rem}
+.ant{display:flex;align-items:center;gap:.7rem;background:var(--papier);color:var(--inkt);border-radius:.8rem;padding:.5rem .6rem .5rem .9rem;border-left:0}
+.ant b{font-weight:400;font-size:1.15rem;display:block}.ant .wie{font-size:.88rem;color:#4b5268}
+.ant.f b{color:#7d1c1f}
+.keus{display:flex;flex:none;border-radius:.7rem;overflow:hidden;box-shadow:inset 0 0 0 2px #b9ab86}
+.keus button{min-width:3rem;min-height:2.8rem;padding:0 .5rem;color:#5d5a50;font-size:1rem}
+.keus button[aria-pressed=true].j{background:var(--groen);color:#fff}.keus button[aria-pressed=true].h{background:#9a5b00;color:#fff}.keus button[aria-pressed=true].n{background:var(--rood);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.5rem}
+.chip{border-radius:2rem;padding:.35rem .9rem;min-height:2.6rem;background:#ffffff1f;box-shadow:inset 0 0 0 1.5px #ffffff66;font-size:.98rem}
+.balk{position:fixed;z-index:4;left:0;right:0;bottom:0;background:#0b1535f5;padding:.7rem 1rem calc(.5rem + env(safe-area-inset-bottom));box-shadow:0 -6px 20px #0006}
+.balk .knop{font-size:1.25rem;min-height:3.3rem}
+.neven{display:flex;gap:.5rem;margin-bottom:.55rem}.neven button{min-height:2.5rem;padding:.2rem .9rem;border-radius:.7rem;background:#ffffff1c;font-size:.92rem}
+.tabs{display:flex;gap:.3rem;margin-top:.5rem}.tabs button{flex:1;min-height:2.7rem;border-radius:.7rem;font-size:.95rem;color:#CBD6F2}.tabs button[aria-pressed=true]{background:#ffffff26;color:#fff}
+.pl{display:grid;grid-template-columns:2rem 1fr auto;gap:.6rem;align-items:center;padding:.5rem .2rem;border-bottom:1px solid #ffffff1f}.pl:last-child{border:0}
+.pl .n{text-align:center;font-size:1.1rem;color:var(--goud)}.pl .p{font-size:1.15rem;font-variant-numeric:tabular-nums}
+.stip{display:inline-block;width:.7rem;height:.7rem;border-radius:50%;background:#ffffff44;margin-right:.45rem}.stip.aan{background:#5fdc83}
+.kl{min-height:2.6rem;padding:.2rem .8rem;border-radius:.6rem;background:#ffffff1c;font-size:.9rem}.kl.rood{background:var(--rood)}
+.vr{display:block;width:100%;text-align:left;padding:.55rem .6rem;border-radius:.6rem;font-size:.98rem;min-height:2.6rem}.vr:hover{background:#ffffff14}.vr.live{background:var(--groen)}.vr.kijkt{box-shadow:inset 0 0 0 2px var(--goud)}
+details{border-bottom:1px solid #ffffff1f}summary{padding:.7rem .2rem;cursor:pointer;font-size:1.05rem}
+.qr{background:#fff;border-radius:.8rem;padding:.8rem;width:min(16rem,100%);display:block;margin:.4rem auto}
+dialog{border:0;border-radius:1.1rem;background:#14234f;color:#fff;padding:1.2rem;width:min(26rem,92vw);margin:auto;box-shadow:0 20px 60px #000a}dialog::backdrop{background:#060b1ecc}dialog form{display:grid;gap:.8rem}
+#net{position:fixed;top:0;left:0;right:0;z-index:9;background:#7a4a00;text-align:center;padding:.5rem}#net[hidden]{display:none}
+@media(max-width:999px){.vak:not(.actief){display:none}}
+@media(min-width:1000px){.raster{grid-template-columns:19rem minmax(0,1fr) 21rem;align-items:start;padding-bottom:9rem}.tabs{display:none}.zij{max-height:calc(100vh - 10rem);overflow:auto}.balk{display:grid;grid-template-columns:auto minmax(20rem,34rem);justify-content:center;gap:1rem;align-items:center}.neven{margin:0}.rechts{display:grid;gap:1rem;min-width:0}.vraag{font-size:1.7rem}}
+@media(max-width:999px){.rechts,.links{display:contents}}
+</style></head><body><div class="achter" id="achter"></div><div id="net" role="status" hidden>Geen verbinding, ik blijf proberen…</div><div id="app"></div><dialog id="dlg"></dialog>
+<script src="config.js"></script><script src="gedeeld.js"></script><script src="presentator.js"></script></body></html>
