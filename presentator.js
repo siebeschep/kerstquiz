@@ -4,7 +4,7 @@ const FASE={lobby:'Iedereen kan meedoen',ronde:'Rondetitel',open:'Antwoorden ope
 let S=[];
 function stappen(){S=[{f:'lobby',nr:0,t:'Terug naar het begin'}];for(const q of V){if(q.k===1)S.push({f:'ronde',nr:q.nr,t:`Start ronde ${q.ronde}: ${q.thema}`,d:START[q.ronde-1]-1});S.push({f:'open',nr:q.nr,t:`Open vraag ${q.k}`,d:dia(q)},{f:'dicht',nr:q.nr,t:'Sluit de antwoorden'},{f:'antwoord',nr:q.nr,t:'Toon het antwoord'});if(q.nr===25)S.push({f:'pauze',nr:25,t:'Pauze na deel 1'})}S.push({f:'einde',nr:55,t:'Einde van de quiz',d:93},{f:'uitslag',nr:55,t:'Toon ieders punten op de gsm’s'})}
 const waar=()=>S.findIndex(s=>s.f===st.fase&&s.nr===st.nr);
-async function doe(actie,a={}){try{const r=await rpc('kq_actie',{p_code:code,p_actie:actie,...a});if(r.fout){melding(r.fout==='bestaat'?'Die naam bestaat al.':r.fout==='leeg'?'Vul eerst iets in.':'Dat lukte niet.');return false}await haal();return true}catch{melding('Geen verbinding. Probeer opnieuw.');return false}}
+async function doe(actie,a={}){try{const r=await rpc('kq_actie',{p_code:code,p_actie:actie,...a});if(!r.fout)live.sein('kq-spelers');if(r.fout){melding(r.fout==='bestaat'?'Die naam bestaat al.':r.fout==='leeg'?'Vul eerst iets in.':'Dat lukte niet.');return false}await haal();return true}catch{melding('Geen verbinding. Probeer opnieuw.');return false}}
 async function naar(s){if(rem||!s)return;rem=true;kijk=null;teken();const ok=await(s.f==='open'?doe('open',{p_nr:s.nr}):s.f==='dicht'?doe('dicht',{p_nr:s.nr}):doe('fase',{p_nr:s.nr,p_tekst:s.f}));if(ok){tab='nu';scrollTo(0,0)}setTimeout(()=>{rem=false;teken()},500)}
 function venster(...k){dlg.replaceChildren(...k);dlg.showModal()}
 function melding(t){venster(h('p',{style:'margin-bottom:1rem'},t),h('button',{class:'knop',onclick:()=>dlg.close()},'Oké'))}
@@ -14,7 +14,10 @@ function zeker(t,knop,cb){venster(h('h2',{},t),h('div',{class:'lijst'},h('button
 function login(m){clearTimeout(lus);const i=h('input',{class:'veld',id:'code',autocomplete:'off',autocapitalize:'none',spellcheck:'false'});$('#achter').style.backgroundImage='url(img/dorp.webp)';
  app.replaceChildren(h('form',{class:'inlog',onsubmit:async e=>{e.preventDefault();code=i.value.trim();begin()}},h('h1',{},'Presentator'),h('label',{for:'code'},'Geef je code in'),i,m?h('p',{role:'alert',style:'color:#FFB3A6'},m):null,h('button',{class:'knop'},'Openen')))}
 async function begin(){if(!code){login();return}try{const r=await rpc('kq_vragen',{p_code:code});if(r.fout){code=null;bewaard.zet('kq_code',null);login('Die code klopt niet.');return}V=r;bewaard.zet('kq_code',code);stappen();bouw();haal()}catch{login('Geen verbinding. Probeer opnieuw.')}}
-async function haal(){clearTimeout(lus);const gevraagd=kijk;try{const r=await rpc('kq_beheer',{p_code:code,p_nr:kijk});if(r.fout){login('Geef je code opnieuw in.');return}fouten=0;$('#net').hidden=true;if(gevraagd===kijk){st=r;st.op=performance.now();if(kijk===st.nr)kijk=null;teken()}}catch{if(++fouten>=2)$('#net').hidden=false}clearTimeout(lus);lus=setTimeout(haal,document.hidden?6000:1300)}
+const haal=enkel(async function(){clearTimeout(lus);const gevraagd=kijk;try{const r=await rpc('kq_beheer',{p_code:code,p_nr:kijk});if(r.fout){login('Geef je code opnieuw in.');return}fouten=0;$('#net').hidden=true;if(gevraagd===kijk){st=r;st.op=performance.now();if(kijk===st.nr)kijk=null;teken()}}catch{if(++fouten>=2)$('#net').hidden=false}clearTimeout(lus);lus=setTimeout(haal,document.hidden?6000:1000)});
+live.luister('kq-ps',()=>{if(V)haal()});
+// niet hertekenen terwijl je op een knop drukt, anders mis je je klik
+let druk=false;addEventListener('pointerdown',()=>{druk=true});for(const e of['pointerup','pointercancel'])addEventListener(e,()=>setTimeout(()=>{druk=false;teken()},80));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&V)haal()});
 
 let el;
@@ -22,7 +25,7 @@ function bouw(){el={nu:h('section',{class:'vak'}),stand:h('section',{class:'vak 
  vorig={};app.replaceChildren(h('div',{class:'raster'},h('div',{class:'links'},el.vragen),el.nu,h('div',{class:'rechts'},el.stand,el.spelers)),h('div',{class:'balk'},el.neven,h('div',{},el.hoofd,el.tabs)))}
 // enkel hertekenen wat echt veranderd is, zodat knoppen niet onder je vinger verspringen
 function deel(naam,data,maak){const s=JSON.stringify(data);if(vorig[naam]===s)return;vorig[naam]=s;const y=el[naam].scrollTop;el[naam].replaceChildren(...[maak()].flat(9).filter(x=>x!=null&&x!==false));el[naam].scrollTop=y}
-function teken(){if(!st||!V||!el)return;const i=waar(),q=V[(st.kijk||0)-1],live=st.kijk===st.nr;
+function teken(){if(!st||!V||!el||druk)return;const i=waar(),q=V[(st.kijk||0)-1],live=st.kijk===st.nr;
  $('#achter').style.backgroundImage=`url(img/${st.nr?'bg'+V[st.nr-1].ronde:'dorp'}.webp)`;
  for(const t of['nu','stand','spelers','vragen'])el[t].classList.toggle('actief',tab===t);
  const n=S[i+1];el.hoofd.disabled=rem||!n;const online=st.spelers.length;
@@ -47,12 +50,12 @@ function nu(q,live){
  const naam=Object.fromEntries(st.spelers.map(s=>[s.id,s.naam])),A=st.antwoorden,rest=st.spelers.filter(s=>!A.some(a=>a.speler===s.id));
  uit.push(h('h2',{style:'margin-top:1.1rem'},`${A.length} van ${st.spelers.length} antwoorden`));
  const kies=(nu,opties,zet)=>h('div',{class:'keus',role:'group'},opties.map(([t,w,c,l])=>h('button',{class:c,'aria-label':l,title:l,'aria-pressed':String(nu===w),onclick:()=>zet(w)},t)));
- const wie=(q,a)=>h('button',{class:'wie','aria-label':`Antwoord van ${naam[a.speler]} aanpassen`,onclick:()=>invullen(q,{id:a.speler,naam:naam[a.speler]},a.tekst)},naam[a.speler]+(a.klaar?'':' (typt nog)'),h('span',{'aria-hidden':'true'},'✎'));
+ const wie=(q,a)=>h('button',{class:'wie','aria-label':`Antwoord van ${naam[a.speler]} aanpassen`,onclick:()=>invullen(q,{id:a.speler,naam:naam[a.speler]},a.tekst)},naam[a.speler]+(a.klaar?'':' (nog niet verstuurd)'),h('span',{'aria-hidden':'true'},'✎'));
  if(A.length)uit.push(h('p',{class:'klein',style:'margin:-.2rem 0 .6rem'},'Tik op een naam om dat antwoord aan te passen.'));
  if(q.soort==='gok'){const g=x=>{const m=String(x).replace(/(\d)[. ](?=\d{3}(\D|$))/g,'$1').replace(',','.').match(/-?\d+(\.\d+)?/);return m?+m[0]:Infinity},d=a=>Math.abs(g(a.tekst)-g(q.antwoord));
   uit.push(h('div',{class:'lijst'},[...A].sort((a,b)=>d(a)-d(b)).map(a=>h('div',{class:'ant'+(a.punten?'':' f')},h('div',{class:'rek'},h('b',{},a.tekst),wie(q,a)),kies(a.punten,[['60',60,'j','Juist, 60 punten'],['40',40,'h','Dichtst erbij, 40 punten'],['0',0,'n','Geen punten']],w=>doe('punten',{p_nr:q.nr,p_speler:a.speler,p_punten:w}))))))}
  else{const G={};for(const a of A)(G[a.groep||a.tekst]??=[]).push(a);
-  uit.push(h('div',{class:'lijst'},Object.entries(G).sort((x,y)=>(y[1][0].punten>0)-(x[1][0].punten>0)||y[1].length-x[1].length).map(([k,a])=>{const goed=a.every(x=>x.punten>0);return h('div',{class:'ant'+(goed?'':' f')},h('div',{class:'rek'},h('b',{},a[0].tekst),h('div',{class:'wies'},a.map(x=>wie(q,x)))),kies(goed,[['✓',true,'j','Goed rekenen'],['✗',false,'n','Fout rekenen']],w=>doe('groep',{p_nr:q.nr,p_tekst:a[0].groep,p_punten:w?q.punten:0})))})))}
+  uit.push(h('div',{class:'lijst'},Object.entries(G).sort((x,y)=>(y[1][0].punten>0)-(x[1][0].punten>0)||y[1].length-x[1].length||naam[x[1][0].speler].localeCompare(naam[y[1][0].speler])).map(([k,a])=>{const goed=a.every(x=>x.punten>0);return h('div',{class:'ant'+(goed?'':' f')},h('div',{class:'rek'},h('b',{},a[0].tekst),h('div',{class:'wies'},a.map(x=>wie(q,x)))),kies(goed,[['✓',true,'j','Goed rekenen'],['✗',false,'n','Fout rekenen']],w=>doe('groep',{p_nr:q.nr,p_tekst:a[0].groep,p_punten:w?q.punten:0})))})))}
  if(rest.length)uit.push(h('p',{class:'klein',style:'margin-top:1rem'},'Nog geen antwoord. Tik op een naam om het zelf in te vullen:'),h('div',{class:'chips'},rest.map(s=>h('button',{class:'chip',onclick:()=>invullen(q,s)},s.naam))));
  return uit}
 function invullen(q,s,oud){const zet=t=>{dlg.close();doe('invullen',{p_nr:q.nr,p_speler:s.id,p_tekst:t})};

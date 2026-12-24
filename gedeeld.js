@@ -7,3 +7,12 @@ function sneeuw(n){const d=h('div',{class:'sneeuw','aria-hidden':'true'});for(le
 let slot=null;async function wakker(){try{if(document.visibilityState==='visible'&&(!slot||slot.released))slot=await navigator.wakeLock?.request('screen')}catch{}}
 document.addEventListener('visibilitychange',wakker);document.addEventListener('click',wakker);
 const BAL=['effen0','effen3','effen2','effen1'];
+// één verzoek tegelijk; komt er intussen een nieuwe vraag, dan volgt er precies één extra
+function enkel(f){let nu=null,na=null;const uit=()=>{if(!nu){nu=f().finally(()=>{nu=null});return nu}return na??=nu.then(()=>{na=null;return uit()})};return uit}
+// live seintjes ("er is iets veranderd"), zonder inhoud. Valt dit weg, dan blijft het gewone ophalen werken.
+const live={aan:false,ws:null,
+ luister(kanaal,cb){let klop;const open=()=>{let w;try{w=new WebSocket(QUIZ.url.replace(/^http/,'ws')+'/realtime/v1/websocket?apikey='+encodeURIComponent(QUIZ.key)+'&vsn=1.0.0')}catch{return}
+   live.ws=w;const t='realtime:'+kanaal;let ref=1;w.onopen=()=>{w.send(JSON.stringify({topic:t,event:'phx_join',ref:'1',join_ref:'1',payload:{config:{broadcast:{ack:false,self:false},presence:{key:''},postgres_changes:[],private:false}}}));clearInterval(klop);klop=setInterval(()=>w.readyState===1&&w.send(JSON.stringify({topic:'phoenix',event:'heartbeat',payload:{},ref:String(++ref)})),25000)};
+   w.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}if(m.topic===t&&m.event==='phx_reply'&&m.ref==='1')live.aan=m.payload?.status==='ok';if(m.event==='broadcast')cb()};
+   w.onclose=()=>{live.aan=false;clearInterval(klop);setTimeout(open,2500+Math.random()*1500)};w.onerror=()=>w.close()};open()},
+ sein(kanaal){fetch(QUIZ.url+'/realtime/v1/api/broadcast',{method:'POST',keepalive:true,headers:{'content-type':'application/json',apikey:QUIZ.key},body:JSON.stringify({messages:[{topic:kanaal,event:'nieuw',payload:{}}]})}).catch(()=>{})}};

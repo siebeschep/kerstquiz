@@ -27,9 +27,9 @@ function start(melding,naam){st=null;sleutel='start';achter(0);let f;
 function bewaar(tekst,klaar){wacht={nr:st.nr,tekst,klaar};stuur()}
 async function stuur(){if(bezig||!wacht)return;bezig=true;const w=wacht;wacht=null;
  try{const r=await rpc('kq_antwoord',{p_token:token,p_nr:w.nr,p_tekst:w.tekst,p_klaar:w.klaar});bezig=false;
-  if(r.ok){if(!wacht)gelukt=w}else if(r.fout==='dicht'&&st&&st.nr===w.nr&&st.fase==='open')haal()}
+  if(r.ok){live.sein('kq-ps');if(!wacht)gelukt=w}else if(r.fout==='dicht'&&st&&st.nr===w.nr&&st.fase==='open')haal()}
  catch{bezig=false;if(!wacht)wacht=w;setTimeout(stuur,1200)}
- status();if(wacht&&!bezig)setTimeout(stuur,300)}
+ status();if(wacht&&!bezig)setTimeout(stuur,60)}
 function status(){const s=$('#status');if(!s||!st||st.fase!=='open')return;const mijn=wacht||bezig;const keuze=['keuze','waar'].includes(st.soort);
  if(keuze){s.hidden=concept==='';s.className='status'+(mijn?'':' ok');s.textContent=mijn?'Even versturen…':'Je antwoord is binnen. Veranderen mag nog.'}
  else{s.hidden=bewerk;s.className='status'+(mijn?'':' ok');s.textContent=mijn?'Even versturen…':'Je antwoord is binnen.'}}
@@ -41,8 +41,8 @@ function vraagKeuze(){const o=st.opties,g=st.soort==='waar';
   return g?h('button',{class:'grotebal',style:`background-image:url(img/${i?'effen0':'effen3'}.webp)`,...at},t):h('button',{class:'optie',...at},h('i',{class:i===3?'donker':'',style:`background-image:url(img/${BAL[i]}.webp)`},'ABCD'[i]),h('span',{},t))}));
  return doos}
 function vraagOpen(){const d=h('div',{class:'groep'}),getal=['nummer','gok'].includes(st.soort);
- function teken(focus){if(bewerk){const inp=h('input',{class:'veld','aria-label':'Je antwoord',maxlength:80,autocomplete:'off',autocorrect:'off',spellcheck:'false',enterkeyhint:'send',inputmode:getal?'decimal':'text',placeholder:getal?'Typ een getal':'Typ je antwoord',value:concept,oninput:()=>{concept=inp.value;clearTimeout(tik);tik=setTimeout(()=>bewaar(concept,false),600)}});
-   d.replaceChildren(h('form',{onsubmit:e=>{e.preventDefault();concept=inp.value.trim();if(!concept){inp.focus();return}clearTimeout(tik);bewerk=false;inp.blur();bewaar(concept,true);teken();status()}},inp,h('button',{class:'knop'},'Verstuur')));if(focus)inp.focus()}
+ function teken(focus){if(bewerk){const inp=h('input',{class:'veld','aria-label':'Je antwoord',maxlength:80,autocomplete:'off',autocorrect:'off',spellcheck:'false',enterkeyhint:'send',inputmode:getal?'decimal':'text',placeholder:getal?'Typ een getal':'Typ je antwoord',value:concept,oninput:()=>{concept=inp.value;if(!tik)tik=setTimeout(()=>{tik=null;if(bewerk)bewaar(concept,false)},200)}});
+   d.replaceChildren(h('form',{onsubmit:e=>{e.preventDefault();concept=inp.value.trim();if(!concept){inp.focus();return}clearTimeout(tik);tik=null;bewerk=false;inp.blur();bewaar(concept,true);teken();status()}},inp,h('button',{class:'knop'},'Verstuur')));if(focus)inp.focus()}
   else d.replaceChildren(h('div',{class:'briefje'},h('small',{},'Jouw antwoord'),concept),h('button',{class:'knop stil',type:'button',onclick:()=>{bewerk=true;teken(true);status()}},'Antwoord veranderen'))}
  teken();return d}
 function klok(){const k=$('#klok');if(!k||rest==null)return;const s=Math.max(0,Math.ceil(rest-(performance.now()-restOp)/1000));k.lastChild.textContent=s;k.firstChild.firstChild.style.width=Math.min(100,s/(st.seconden||60)*100)+'%';k.classList.toggle('bijna',s<=10)}
@@ -63,19 +63,21 @@ function teken(){
  else if(f==='einde'){achter(0);toon(true,h('img',{class:'zweef',src:'img/ster.webp',alt:''}),h('h1',{},'De quiz is gedaan!'),h('p',{},'Wie wint er? Kijk naar het grote scherm.'))}
  else if(f==='uitslag'){achter(0);const p=st.plaats;toon(true,h('img',{class:'ploep',style:'width:9rem',src:'img/ster.webp',alt:''}),h('h1',{},p===1?`Gewonnen! Proficiat, ${st.naam}!`:`Je bent ${p}${p===1||p===8||p>=20?'ste':'de'}, ${st.naam}!`),h('div',{class:'briefje'},h('small',{},'Jouw punten'),st.punten),h('p',{},`Je had ${st.aantal_juist} van de 55 vragen juist.`),h('p',{},'Bedankt om mee te spelen en zalig Kerstmis!'))}
 }
-async function haal(){clearTimeout(lus);if(!token){start();return}let wachttijd=1000;
+const haal=enkel(async function(){clearTimeout(lus);if(!token){start();return}let wachttijd=1000;
  try{const r=await rpc('kq_speler',{p_token:token});fouten=0;$('#net').hidden=true;
   if(r.fout){token=null;onthou(null);start('Vul je naam opnieuw in om mee te spelen.');return}
-  const oud=st;st=r;rest=r.rest;restOp=performance.now();
+  const oud=st;st=r;
+  if(oud&&oud.nr===r.nr&&r.fase==='open'&&oud.fase==='open'&&r.aangepast!==oud.aangepast){ // de presentator heeft dit antwoord veranderd: dat wint altijd
+   clearTimeout(tik);tik=null;wacht=null;anders=0;concept=r.mijn||'';bewerk=!r.mijn;sleutel=''}rest=r.rest;restOp=performance.now();
   const s=[r.fase,r.nr,r.naam,r.fase==='antwoord'?r.juist+'|'+r.dichtbij+'|'+r.mijn:r.fase==='dicht'?r.mijn:r.fase==='uitslag'?r.plaats+'|'+r.punten:''].join('§');
   if(s!==sleutel){
    if(r.fase==='open'&&(!oud||oud.nr!==r.nr||oud.fase!=='open')){if(!oud||oud.nr!==r.nr||oud.fase!=='open'){concept=r.mijn||'';bewerk=!r.klaar;gelukt=null}}
-   if(oud&&oud.fase==='open'&&r.fase==='dicht'&&tik&&concept.trim()&&concept.trim()!==r.mijn){clearTimeout(tik);tik=null;wacht={nr:r.nr,tekst:concept.trim(),klaar:true};stuur()}
+   if(oud&&oud.fase==='open'&&r.fase==='dicht'&&bewerk&&concept.trim()&&concept.trim()!==r.mijn&&oud.nr===r.nr&&r.aangepast===oud.aangepast){clearTimeout(tik);tik=null;wacht={nr:r.nr,tekst:concept.trim(),klaar:true};stuur()}
    sleutel=s;teken()}
   else if(r.fase==='open'&&!wacht&&!bezig&&r.klaar&&r.mijn!==concept&&(['keuze','waar'].includes(r.soort)||!bewerk)){if(++anders>1){anders=0;concept=r.mijn;teken()}}else anders=0; // presentator paste het aan
  }catch{if(++fouten>=3)$('#net').hidden=false;wachttijd=2000}
- lus=setTimeout(haal,document.hidden?6000:wachttijd+Math.random()*250)}
+ lus=setTimeout(haal,document.hidden?6000:wachttijd+Math.random()*250)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token)haal()});
-addEventListener('online',()=>{if(token)haal()});addEventListener('pageshow',e=>{if(e.persisted&&token)haal()});
+addEventListener('online',()=>{if(token)haal()});live.luister('kq-spelers',()=>{if(token)haal()});addEventListener('pageshow',e=>{if(e.persisted&&token)haal()});
 if(token){achter(0);toon(true,h('h1',{},'Welkom terug!'),h('p',{},'Even je spel ophalen…'))}
 haal();
