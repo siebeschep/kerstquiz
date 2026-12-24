@@ -66,7 +66,7 @@ function teken(){
 }
 const haal=enkel(async function(){clearTimeout(lus);if(!token){start();return}let wachttijd=1000;
  try{const r=await rpc('kq_speler',{p_token:token});fouten=0;$('#net').hidden=true;
-  if(r.fout){token=null;onthou(null);start('Vul je naam opnieuw in om mee te spelen.');return}
+  if(r.fout){token=null;onthou(null);start();return}
   const oud=st;st=r;
   if(oud&&oud.nr===r.nr&&r.fase==='open'&&oud.fase==='open'&&r.aangepast!==oud.aangepast){ // de presentator heeft dit antwoord veranderd: dat wint altijd
    clearTimeout(tik);tik=null;wacht=null;anders=0;concept=r.mijn||'';bewerk=!r.mijn;sleutel=''}rest=r.rest;restOp=performance.now();
