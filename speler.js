@@ -175,5 +175,10 @@ function oefenHints(){const d=h('div',{class:'groep hints'}),maak=()=>d.replaceC
 function oefenVoet(){return h('footer',{class:'voet',id:'oefvoet'},...oefenInhoud())}
 function oefenInhoud(){const klaar=st.fase==='antwoord';return[klaar?h('button',{class:'knop',onclick:()=>oefening(oefen+1)},oefen+1<OEF.length?'Volgende oefening':'Klaar met oefenen'):h('button',{class:'knop',style:st.klaar?'':'visibility:hidden',onclick:oefenKijk},'Was het juist?'),klaar&&oefen+1===OEF.length?'':h('button',{class:'knop stil',onclick:()=>oefening(99)},'Stop met oefenen')]}
 function oefenKnop(){$('#oefvoet')?.replaceChildren(...oefenInhoud())}
+// ---- blijft het scherm niet aan, dan vragen we één tik (nodig op iPhone na herladen). Pas weg als het gelukt is.
+let slaapt=0,rust=0;
+setInterval(()=>{const w=$('#wek');if(document.visibilityState!=='visible'||!token||!st||houdtWakker()){slaapt=0;w.hidden=true;return}
+ if(!slaapt)slaapt=Date.now();if(w.hidden&&Date.now()-slaapt>1500&&Date.now()>rust){w.replaceChildren(h('img',{src:'img/fig_uil.webp',alt:''}),h('b',{},'Tik op het scherm om verder te spelen'),h('span',{},mislukt>1?'Valt je scherm toch uit? Vraag even hulp: zet bij Instellingen het automatisch slot op Nooit.':'Zo valt je scherm niet uit.'));w.hidden=false;document.activeElement?.blur?.()}},400);
+$('#wek').addEventListener('click',()=>{setTimeout(()=>{if(!houdtWakker())rust=Date.now()+90000;$('#wek').hidden=true;slaapt=0},900)});
 if(token){achter(0);toon(true,h('h1',{},'Welkom terug!'),h('p',{},'Even je spel ophalen…'))}
 haal();

@@ -4,15 +4,25 @@ function h(tag,attr,...kids){const e=document.createElement(tag);for(const k in 
 async function rpc(naam,args){const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);try{const r=await fetch(QUIZ.url+'/rest/v1/rpc/'+naam,{method:'POST',signal:c.signal,cache:'no-store',headers:{'content-type':'application/json',apikey:QUIZ.key},body:JSON.stringify(args)});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
 const bewaard={lees(k){try{return localStorage.getItem(k)}catch{return null}},zet(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
 function sneeuw(n){const d=h('div',{class:'sneeuw','aria-hidden':'true'});for(let i=0;i<n;i++){const g=3+Math.random()*6;d.append(h('i',{style:`left:${Math.random()*100}%;width:${g}px;height:${g}px;animation-duration:${12+Math.random()*14}s;animation-delay:-${Math.random()*26}s;opacity:${.4+Math.random()*.5}`}))}document.body.prepend(d)}
-// scherm wakker houden: eerst de officiële manier, anders een onzichtbaar stil filmpje (oudere gsm's, spaarstand)
-let slot=null,vraagt=false,film=null;
-async function wakker(){if(document.visibilityState!=='visible'||vraagt||(slot&&!slot.released))return;vraagt=true;
- try{if(!navigator.wakeLock)throw 0;const s=slot=await navigator.wakeLock.request('screen');s.addEventListener('release',()=>{if(slot===s)slot=null;setTimeout(wakker,300)});film?.pause()}
- catch{slot=null;if(!film){film=document.createElement('video');Object.assign(film,{src:'img/wakker.mp4',loop:true,playsInline:true});film.setAttribute('playsinline','');film.setAttribute('aria-hidden','true');film.tabIndex=-1;film.style.cssText='position:fixed;right:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none';document.body.append(film)}
-  if(film.paused)film.play().catch(()=>{})}
- vraagt=false}
-for(const e of['visibilitychange','click','touchend','keydown'])document.addEventListener(e,wakker,{passive:true});
-for(const e of['pageshow','focus','load'])addEventListener(e,wakker);setInterval(wakker,10000);wakker();
+// scherm wakker houden. Safari geeft dit pas na een echte tik op de pagina (ook na elke herlaadbeurt), daarom weet houdtWakker() of het echt gelukt is.
+// Kan de gsm het niet zelf, dan speelt een onzichtbaar stil filmpje; dat mag niet "loop" zijn, want dan telt het niet mee op een iPhone.
+let slot=null,vraagt=0,film=null,mislukt=0;
+const houdtWakker=()=>!!(slot&&!slot.released)||!!(film&&!film.paused);
+function speelFilm(){if(!film){film=document.createElement('video');film.src='img/wakker.mp4';film.playsInline=true;film.setAttribute('playsinline','');film.setAttribute('aria-hidden','true');film.tabIndex=-1;film.style.cssText='position:fixed;right:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none';
+  film.addEventListener('timeupdate',()=>{if(film.currentTime>8)film.currentTime=Math.random()});film.addEventListener('ended',()=>{film.currentTime=0;film.play().catch(()=>{})});document.body.append(film)}
+ try{navigator.audioSession.type='ambient'}catch{} // muziek op de gsm gewoon laten doorspelen
+ if(film.paused)return film.play().catch(()=>{})}
+async function wakker(e){if(document.visibilityState!=='visible')return;const tik=['click','touchend','keydown'].includes(e?.type),nu=Date.now();
+ if(slot&&!slot.released||(vraagt&&nu-vraagt<4000&&!tik))return;vraagt=nu;
+ if(!navigator.wakeLock){if(tik)await speelFilm();vraagt=0;return}
+ try{const s=await Promise.race([navigator.wakeLock.request('screen'),new Promise((_,n)=>setTimeout(()=>n(0),3000))]);neem(s)}
+ catch{if(tik&&!houdtWakker()){mislukt++;await speelFilm()}}
+ vraagt=0}
+function neem(s){const oud=slot;slot=s;s.addEventListener('release',()=>{if(slot===s){slot=null;setTimeout(wakker,300)}});if(oud&&oud!==s&&!oud.released)oud.release().catch(()=>{});film?.pause()}
+// elke minuut vernieuwen, voor het geval de gsm het stilletjes loslaat
+setInterval(async()=>{if(document.visibilityState==='visible'&&slot&&!slot.released)try{neem(await navigator.wakeLock.request('screen'))}catch{}},60000);
+for(const e of['click','touchend','keydown'])document.addEventListener(e,wakker,{passive:true,capture:true});document.addEventListener('visibilitychange',wakker);
+for(const e of['pageshow','focus','load'])addEventListener(e,wakker);setInterval(wakker,3000);wakker();
 // een antwoord uit meerdere stukken naast het juiste leggen: per stuk juist of fout
 function stukVoorStuk(soort,goed,mijn){mijn=mijn||'';
  if(soort==='koppel'){const M=Object.fromEntries(mijn.split(' + ').filter(Boolean).map(x=>x.split(' = ')));return goed.split(' + ').map(x=>{const[l,j]=x.split(' = ');return{l,t:M[l]||'',j,ok:M[l]===j}})}
