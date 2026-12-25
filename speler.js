@@ -1,5 +1,5 @@
 const app=$('#app'); const koek=()=>(document.cookie.match(/(?:^|; )kq_token=([0-9a-f-]{36})/)||[])[1]||null, onthou=t=>{bewaard.zet('kq_token',t);document.cookie=`kq_token=${t||''};path=/kerstquiz;max-age=${t?604800:0};SameSite=Lax`};
-let token=bewaard.lees('kq_token')||koek(), st=null, sleutel='', fouten=0, lus=null, rest=null, restOp=0;
+let token=window.PROEF?null:bewaard.lees('kq_token')||koek(), st=null, sleutel='', fouten=0, lus=null, rest=null, restOp=0;
 let oefen=null, anders=0, concept='', bewerk=true, wacht=null, bezig=false, gelukt=null, tik=null;
 bewaard.zet('kq_groot',null);
 sneeuw(16);

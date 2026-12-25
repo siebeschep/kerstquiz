@@ -1,0 +1,29 @@
+<!doctype html><html lang="nl-BE"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Kerstquiz 2026</title><meta name="theme-color" content="#101D40"><meta name="robots" content="noindex"><link rel="stylesheet" href="stijl.css?v=43"><style>
+/* eenvoudige versie: effen achtergrond, één ding tegelijk, heel grote knoppen, niets beweegt */
+*,*::before,*::after{animation:none!important;transition:none!important}
+body{background:#101D40}.sneeuw,#achter,#meer{display:none!important}
+#app{min-height:100dvh;max-width:34rem;margin:auto;display:flex;flex-direction:column;padding:max(.7rem,env(safe-area-inset-top)) .9rem max(.9rem,env(safe-area-inset-bottom))}
+main{flex:1;display:flex;flex-direction:column;gap:.8rem;padding-top:.5rem}main.midden{justify-content:center;text-align:center;align-items:stretch}
+h1{font-weight:400;font-size:1.55rem;line-height:1.2;text-wrap:balance}main.midden h1{font-size:2rem}p{font-size:1.3rem;text-wrap:balance}
+.stapje{color:var(--goud);font-size:1.45rem;line-height:1.2}
+.lijst{display:grid;gap:.6rem}.lijst.twee{grid-template-columns:repeat(2,minmax(0,1fr))}.lijst.drie{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kies{display:flex;align-items:center;justify-content:center;gap:.7rem;min-height:3.7rem;width:100%;padding:.4rem .7rem;border-radius:.9rem;background:#fff;color:#14224a;font-size:1.55rem;line-height:1.12;text-align:center;border:.2rem solid #fff}
+.kies:active{background:var(--goud);border-color:var(--goud)}.kies[aria-pressed=true]{background:var(--goud);border-color:var(--goud)}
+.kies.foto{flex-direction:column;gap:.2rem;padding:.5rem .3rem;font-size:1.3rem}.kies.foto img{width:auto;max-width:100%;height:min(6.4rem,17vh);object-fit:contain}
+.kies.ja{background:#1F7A3D;border-color:#fff;color:#fff}.kies.nee{background:#B8262B;border-color:#fff;color:#fff}.hoog .kies{min-height:7rem;font-size:1.8rem}
+.kies.plat{display:grid;gap:.15rem;padding:.7rem}.kies.plat small{font-size:1.1rem;opacity:.95}
+.kleur i{width:2.2rem;height:2.2rem;border-radius:50%;border:2px solid #14224a;flex:none}.kleur{justify-content:flex-start;padding-left:.8rem;font-size:1.35rem}
+.naam{background:var(--goud);color:#14224a;border-radius:.9rem;padding:.6rem;font-size:2.2rem;line-height:1.1;text-align:center}
+.terug{align-self:center;min-height:2.7rem;padding:.3rem 1.4rem;border-radius:.9rem;border:2px solid #ffffff99;font-size:1.15rem}.terug[hidden]{display:none}
+.klaar{background:#1F7A3D;border-radius:1.2rem;padding:1.3rem 1rem;display:grid;gap:.5rem;text-align:center;font-size:1.3rem}.klaar b{font-weight:400;font-size:2.1rem;line-height:1.12}.klaar .vink{font:700 3.2rem/1 system-ui}
+.mis{background:#33426f}.vlag{display:flex;margin:0 auto;width:min(14rem,60vw);aspect-ratio:3/2;border:4px solid #fff;border-radius:.4rem;overflow:hidden}.vlag.liggend{flex-direction:column}.vlag i{display:grid;place-items:center;font-style:normal;color:#14224a;font-size:1.6rem}.vlag.klein{width:8rem}
+.kaartje{position:relative;width:100%;border:4px solid #fff;border-radius:.6rem;touch-action:manipulation;max-width:min(100%,calc(58vh*var(--r,1.2)));margin:0 auto}.grond{display:block;width:100%;height:100%;border-radius:.3rem}.kaartje .speld,.kaartje .goed{position:absolute;pointer-events:none}.kaartje .speld{width:2.4rem;translate:-50% -95%}.kaartje .goed{width:2.8rem;translate:-50% -50%}
+.vakjes{display:flex;justify-content:center;gap:.25rem}.vakjes i{flex:0 1 2.6rem;aspect-ratio:1;display:grid;place-items:center;font-style:normal;font-size:min(1.6rem,7.5vw);border-radius:.3rem;border:2px solid #fff}.vakjes i.op{background:#fff;color:#14224a}
+.letters{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}.letters .kies{font-size:2rem;min-height:4.2rem}.letters .kies:disabled{opacity:.15}
+.paren,.rijtje{display:grid;gap:.2rem;font-size:1.35rem;line-height:1.15}.paar{display:block}.paar small{font-size:1em}.paar small::after{content:": "}.paar b{font-size:1em!important}
+.knop{font-size:1.6rem;min-height:4rem}.veld{font-size:1.8rem;min-height:4.2rem}form{display:grid;gap:.9rem;width:100%}label{font-size:1.5rem}.fout{background:#7d1c1f;padding:.7rem 1rem;border-radius:.8rem;font-size:1.2rem}
+.voet{padding-top:.8rem}.voet .terug{display:block;margin:0 auto}.toetsen .voet{display:none}
+#net{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#7a4a00;padding:.8rem 1rem calc(.8rem + env(safe-area-inset-bottom));text-align:center;font-size:1.05rem}#net[hidden]{display:none}
+#wek{position:fixed;inset:0;z-index:8;display:grid;place-content:center;justify-items:center;gap:1.1rem;padding:1.5rem;width:100%;background:#0b1535f2;text-align:center;font-size:22px}#wek[hidden]{display:none}#wek img{width:7rem}#wek b{font-weight:400;font-size:1.9em;line-height:1.2;color:var(--goud)}
+</style></head><body><div id="achter"></div><div id="app"></div><button id="wek" type="button" hidden></button><div id="meer" hidden></div><div id="net" role="status" hidden>Even geen internet. We proberen het vanzelf opnieuw.</div>
+<noscript>Zet JavaScript aan om mee te spelen.</noscript><script>window.PROEF=/[?&]proef/.test(location.search)</script><script src="config.js?v=43"></script><script src="gedeeld.js?v=43"></script><script src="speler.js?v=43"></script><script src="eenvoudig.js?v=43"></script></body></html>
