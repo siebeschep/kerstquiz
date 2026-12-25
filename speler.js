@@ -53,7 +53,7 @@ function start(melding,naam){st=null;sleutel='start';achter(0);let f;
  toon(true,h('h1',{},'Kerstquiz 2026'),f);
  async function doe(n,verder){if(!n){start('Typ eerst je voornaam.');return}kn.disabled=true;kn.textContent='Even geduld…';
   try{const r=await rpc('kq_meedoen',{p_naam:n,p_verder:verder});
-   if(r.token){token=r.token;onthou(token);wakker();haal()}
+   if(r.token){token=r.token;onthou(token);gevraagdOp=-1e9;wakker();haal()}
    else if(r.fout==='nieuw')toon(true,h('h1',{},'De quiz is al bezig'),h('p',{},'Speelde je daarnet al mee? Geef dan dezelfde naam in als toen, dan heb je al je punten nog.'),h('button',{class:'knop',onclick:()=>start(null,'')},'Ik speelde al mee'),h('button',{class:'knop stil',onclick:()=>doe(n,true)},`${n} is een nieuwe speler`));
    else if(r.fout==='bestaat')toon(true,h('h1',{},`Er doet al een ${r.naam} mee.`),h('p',{},'Ben jij dat zelf? Dan ga je verder met al je punten.'),h('button',{class:'knop',onclick:()=>doe(n,true)},`Ja, ik ben ${r.naam}`),h('button',{class:'knop stil',onclick:()=>start('Zet er een letter bij, bijvoorbeeld '+r.naam+' V.',r.naam+' ')},'Nee, ik ben iemand anders'));
    else start(r.fout==='vol'?'Er doen al te veel mensen mee. Vraag het aan de presentator.':'Dat lukte niet. Probeer nog eens.',n)
@@ -186,9 +186,15 @@ function teken(){
  else if(f==='einde'){achter(0);toon(true,h('img',{class:'zweef',src:'img/ster.webp',alt:''}),h('h1',{},'De quiz is gedaan!'),h('p',{},'Wie wint er? Kijk naar het grote scherm.'))}
  else if(f==='uitslag'){achter(0);const p=st.plaats;toon(true,h('img',{class:'ploep',style:'width:min(9rem,19vh)',src:'img/ster.webp',alt:''}),h('h1',{},p===1?`Gewonnen! Proficiat, ${st.naam}!`:`Je bent ${p}${p===1||p===8||p>=20?'ste':'de'}, ${st.naam}!`),h('div',{class:'briefje'},h('small',{},'Jouw punten'),`${st.punten} op 1500`),h('p',{},`Je had ${st.aantal_juist} van de ${st.vragen} vragen juist.`),h('p',{},'Bedankt om mee te spelen en zalig Kerstmis!'))}
 }
+// staat deze naam bij de presentator op de lijst? Dan wisselt het scherm vanzelf naar de eenvoudige versie (zelfde pagina, zelfde speler)
+let gevraagdOp=-1e9;const VERSIE=(document.currentScript?.src.match(/v=\d+/)||['v=1'])[0];
+function wordEenvoudig(){if(window.EENVOUDIG)return;window.EENVOUDIG=2;const c=h('link',{rel:'stylesheet',href:'eenvoudig.css?'+VERSIE});c.onload=()=>{document.querySelectorAll('head style').forEach(x=>x.remove());document.body.append(h('script',{src:'eenvoudig.js?'+VERSIE}))};c.onerror=()=>{c.remove();window.EENVOUDIG=0;gevraagdOp=-1e9};document.head.append(c)}
+async function welkeVersie(){if(window.PROEF||window.EENVOUDIG===1||!token||performance.now()-gevraagdOp<6000)return;gevraagdOp=performance.now();
+ try{const r=await rpc('kq_eenvoudig',{p_token:token});if(typeof r?.aan!=='boolean')return;bewaard.zet('kq_eenvoudig',r.aan?'1':null);if(r.aan)wordEenvoudig();else if(window.EENVOUDIG===2)location.reload()}catch{}}
+if(token&&bewaard.lees('kq_eenvoudig'))wordEenvoudig();
 const haal=enkel(async function(){clearTimeout(lus);if(!token){start();return}let wachttijd=1000;
  try{const r=await rpc('kq_speler',{p_token:token});fouten=0;$('#net').hidden=true;
-  if(r.fout){token=null;onthou(null);start();return}
+  if(r.fout){token=null;onthou(null);bewaard.zet('kq_eenvoudig',null);if(window.EENVOUDIG===2){location.reload();return}start();return}welkeVersie();
   if(oefen!=null){if(r.fase==='lobby'&&r.oefenen){lus=setTimeout(haal,wachttijd);return}oefen=null;st=null;sleutel=''}
   const oud=st;st=r;
   if(oud&&oud.nr===r.nr&&r.fase==='open'&&oud.fase==='open'&&r.aangepast!==oud.aangepast){ // de presentator heeft dit antwoord veranderd: dat wint altijd
@@ -203,7 +209,7 @@ const haal=enkel(async function(){clearTimeout(lus);if(!token){start();return}le
  }catch{if(++fouten>=3)$('#net').hidden=false;wachttijd=2000}
  lus=setTimeout(haal,document.hidden?6000:wachttijd+Math.random()*250)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token)haal()});
-addEventListener('online',()=>{if(token)haal()});live.luister('kq-spelers',()=>{if(token)haal()});addEventListener('pageshow',e=>{if(e.persisted&&token)haal()});
+addEventListener('online',()=>{if(token)haal()});live.luister('kq-spelers',()=>{if(token){gevraagdOp=Math.min(gevraagdOp,performance.now()-5200);haal()}});addEventListener('pageshow',e=>{if(e.persisted&&token)haal()});
 // ---- even oefenen: alleen op deze gsm, er wordt niets bewaard. Stopt vanzelf als de quiz begint.
 const OEF=[{soort:'open',vraag:'Welke kleur heeft sneeuw?',antwoord:'Wit'},
  {soort:'keuze',vraag:'In welke maand valt Kerstmis?',opties:['Mei','Juli','Oktober','December'],antwoord:'December'},

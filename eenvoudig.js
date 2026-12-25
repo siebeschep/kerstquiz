@@ -37,7 +37,7 @@ teken=function(){const f=st.fase,z=(t,...p)=>toon(true,t?h('h1',{},t):null,...p.
  else if(f==='open'&&st.extra?.wacht&&gelopen()<st.extra.wacht){z('Kijk goed!',oefen!=null?h('div',{class:'lijst drie'},st.onthoud.map(x=>h('div',{class:'kies foto'},h('img',{src:`img/fig_${x}.webp`,alt:''})))):'Kijk naar het grote scherm.','Onthoud wat je ziet.');const nr=st.nr;setTimeout(()=>{if(st&&st.nr===nr&&st.fase==='open')teken()},Math.max(100,(st.extra.wacht-gelopen())*1000+50))}
  else if(f==='open'){
   if(volledig())z('',h('div',{class:'klaar'},h('span',{class:'vink'},'✓'),h('span',{},'Jouw antwoord:'),h('b',{},mooiE(concept))),h('p',{},oefen!=null?'':'Nu even wachten.'),oefen!=null?h('button',{class:'knop',onclick:oefenKijk},'Volgende'):null,st.snel?null:terug(()=>{bewerk=true;if(TIK.includes(st.soort))geef('');else teken()},'Ander antwoord'));
-  else toon(false,h('h1',{},st.vraag),st.hints?h('p',{},st.hints[0]):null,...vraagStuk())}
+  else toon(false,h('h1',{},st.vraag),st.hints?h('p',{},st.hints[0]):st.extra?.trap||st.soort==='lied'?h('p',{},'Kijk naar het grote scherm.'):null,...vraagStuk())}
  else if(f==='dicht')z('Even wachten',st.mijn?h('div',{class:'klaar mis'},h('span',{},'Jouw antwoord:'),h('b',{},mooiE(st.mijn))):null,'Kijk naar het grote scherm.');
  else if(f==='antwoord'){const j=st.juist,schift=st.extra?.schift,p=st.punt;z(schift?'Schiftingsvraag':'',h('div',{class:'klaar'+(j||st.dichtbij?'':' mis')},h('b',{},schift?'Dit is het antwoord':j?'Juist!':st.dichtbij?'Bijna juist!':st.mijn?'Niet juist':'Geen antwoord'),!schift&&p?h('span',{},`${p<0?'−':'+'} ${Math.abs(p)} punten`):null),
    st.soort==='plaats'?plaat(op(`${st.doel.x},${st.doel.y}`,'img/ster.webp','goed','Juiste plaats'),st.mijn?op(st.mijn,'img/speld.webp','speld','Jouw plaats'):''):j?null:h('div',{},h('p',{class:'stapje'},'Het juiste antwoord:'),h('h1',{},mooi(st.antwoord))),
@@ -46,4 +46,4 @@ teken=function(){const f=st.fase,z=(t,...p)=>toon(true,t?h('h1',{},t):null,...p.
  else if(f==='einde')z('De quiz is gedaan!','Kijk naar het grote scherm.');
  else if(f==='uitslag'){const p=st.plaats;z(p===1?'Je bent gewonnen!':`Je bent ${p}${p===1||p===8||p>=20?'ste':'de'}`,h('div',{class:'klaar'},h('span',{},'Jouw punten:'),h('b',{},String(st.punten))),'Zalig kerstfeest!')}};
 if(window.PROEF){start=function(){st=null;toon(true,h('h1',{},'Eenvoudige versie'),h('p',{},'Dit is een proef. Niets telt mee.'),h('button',{class:'knop',onclick:()=>{st={naam:''};oefening(0)}},'Start'))};start()}
-else if(!token)start();else toon(true,h('h1',{},'Even wachten…'));
+else if(st&&st.fase)teken();else if(!token)start();else toon(true,h('h1',{},'Even wachten…'));
